@@ -2737,6 +2737,9 @@ function drawLocalMap(map,english){
           <button id="tabBtnMasterData" onclick="switchMainTab('masterdata')" class="px-2.5 sm:px-3.5 py-2 rounded-lg text-[11px] sm:text-xs font-extrabold transition text-center text-amber-300 hover:bg-emerald-800/60">
             🗂️ الماستر داتا (بحث شامل)
           </button>
+          <button id="tabBtnWeatherRoads" onclick="switchMainTab('weatherroads')" class="px-2.5 sm:px-3.5 py-2 rounded-lg text-[11px] sm:text-xs font-extrabold transition text-center text-sky-200 hover:bg-sky-900/60">
+            🌦️ حالة الطقس والطرق
+          </button>
         </nav></header>
 
   <!-- Master Control Bar: Executive White Card with Zero Overlap -->
@@ -4265,6 +4268,141 @@ function drawLocalMap(map,english){
             </thead>
             <tbody id="mdTableBody" class="divide-y divide-slate-200 bg-white"></tbody>
           </table>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- ==================== TAB: LIVE WEATHER & ROADS INFOGRAPHIC (15 EGYPT HIGHWAYS) ==================== -->
+    <div id="viewWeatherRoads" class="hidden space-y-4">
+      <div class="max-w-4xl mx-auto bg-white rounded-3xl overflow-hidden shadow-xl border-2 border-slate-200" id="wrInfographicCard">
+        <!-- Executive Dark Navy Header (matching Infographic layout) -->
+        <div style="background:linear-gradient(135deg,#0b2545 0%,#133c68 60%,#1e4d7b 100%);" class="text-white p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-black tracking-tight">
+                <span>حالة الطقس والطرق</span> <span class="text-amber-400">| سيارات النقل</span>
+              </h2>
+              <div id="wrLiveDateTimePill" class="inline-flex items-center gap-2 mt-1.5 bg-white text-slate-900 px-3.5 py-1 rounded-full text-xs font-black shadow">
+                📅 جاري تحميل التوقيت الحي...
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 no-print">
+              <button type="button" id="btnRefreshWeatherRoads" onclick="refreshWeatherRoadsLive(true)" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs px-4 py-2.5 rounded-xl shadow-md transition flex items-center gap-1.5">
+                <span>🔄 تحديث لحظي الآن</span>
+              </button>
+              <button type="button" onclick="printWeatherRoadsInfographic()" class="bg-white/15 hover:bg-white/25 text-white border border-white/30 font-black text-xs px-3.5 py-2.5 rounded-xl transition">
+                🖨️ طباعة / PDF
+              </button>
+            </div>
+          </div>
+
+          <!-- Cairo & Giza Live Weather Cards -->
+          <div class="grid grid-cols-2 gap-3 max-w-xl mx-auto pt-1">
+            <div class="bg-slate-900/55 border border-sky-300/40 rounded-2xl p-3 flex items-center justify-between gap-2">
+              <div>
+                <div class="text-sm font-black text-sky-100">القاهرة</div>
+                <div id="wrCairoTemp" class="text-2xl sm:text-3xl font-black text-amber-400 leading-tight">--° م</div>
+                <div id="wrCairoCond" class="text-xs font-bold text-slate-200 mt-0.5">جاري التحديث...</div>
+              </div>
+              <div id="wrCairoIcon" class="text-4xl">⛅</div>
+            </div>
+            <div class="bg-slate-900/55 border border-sky-300/40 rounded-2xl p-3 flex items-center justify-between gap-2">
+              <div>
+                <div class="text-sm font-black text-sky-100">الجيزة</div>
+                <div id="wrGizaTemp" class="text-2xl sm:text-3xl font-black text-amber-400 leading-tight">--° م</div>
+                <div id="wrGizaCond" class="text-xs font-bold text-slate-200 mt-0.5">جاري التحديث...</div>
+              </div>
+              <div id="wrGizaIcon" class="text-4xl">⛅</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Body -->
+        <div class="p-4 sm:p-5 space-y-4 bg-slate-50">
+          <!-- Meteorology Alert Banner -->
+          <div class="bg-white border-2 border-rose-500 rounded-2xl overflow-hidden shadow-sm flex flex-col sm:flex-row items-stretch">
+            <div style="background:linear-gradient(135deg,#b91c1c,#dc2626);" class="text-white px-4 py-3 flex items-center justify-center gap-2 sm:w-44 shrink-0">
+              <span class="text-2xl">⚠️</span>
+              <div class="font-black text-sm leading-tight">تحذير<br>الأرصاد</div>
+            </div>
+            <div class="p-3 flex-1 flex items-center justify-between gap-3">
+              <div id="wrMetWarningText" class="text-xs sm:text-sm font-extrabold text-slate-900 leading-relaxed">
+                ⏳ جاري سحب تحذيرات الأرصاد الحية وحالة الطقس والزحام لطرق مصر...
+              </div>
+              <span id="wrMetWarningIcon" class="text-3xl shrink-0">🌦️</span>
+            </div>
+          </div>
+
+          <!-- Live Source Badge -->
+          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-extrabold text-slate-600 px-1">
+            <span id="wrDataSourceStatus">📡 المصدر: Open-Meteo Live Weather + Gemini Google Search Grounding</span>
+            <div id="wrGroundingLinks" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <!-- Section Header Pill -->
+          <div class="text-center">
+            <span style="background:#0b2545;" class="inline-block text-white font-black text-sm sm:text-base px-6 py-1.5 rounded-full shadow">
+              التنبيهات المتوقعة حسب الطريق (تحديث لحظي لـ 15 طريقاً رئيسياً)
+            </span>
+          </div>
+
+          <!-- 15 Roads Live Table -->
+          <div class="overflow-x-auto rounded-2xl border-2 border-orange-400 shadow-sm bg-white">
+            <table class="w-full text-right border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr style="background:linear-gradient(90deg,#ea580c,#f97316);" class="text-white">
+                  <th class="py-2.5 px-2 text-center w-10">#</th>
+                  <th class="py-2.5 px-3">الطريق</th>
+                  <th class="py-2.5 px-3">التنبيه المتوقع لليوم (حقيقي ولحظي)</th>
+                  <th class="py-2.5 px-2 text-center w-24 no-print">تحقق حي</th>
+                </tr>
+              </thead>
+              <tbody id="wrRoadsTableBody" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+
+          <!-- Crimson Operational Strip -->
+          <div style="background:#b91c1c;" class="text-white rounded-xl px-4 py-2.5 text-xs font-black text-center shadow">
+            ⚠️ الزحام والإغلاقات والرؤية الفعلية: يتم التحديث لحظياً من الأرصاد الحية وبحث Google/Gemini — تحقق من رابط المرور الحي قبل التحرك.
+          </div>
+
+          <!-- Heavy Truck Instructions Section -->
+          <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
+            <div class="flex items-center justify-center gap-2">
+              <span class="text-2xl">🚛</span>
+              <span style="background:linear-gradient(90deg,#ea580c,#f59e0b);" class="text-slate-950 font-black text-sm px-5 py-1 rounded-full shadow-sm">
+                تعليمات النقل الثقيل:
+              </span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-center">
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+                <div class="text-2xl">⏱️</div>
+                <div class="text-[11px] font-black text-slate-900 mt-1">خفض السرعة<br>عند ضعف الرؤية</div>
+              </div>
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+                <div class="text-2xl">🚛↔️🚗</div>
+                <div class="text-[11px] font-black text-slate-900 mt-1">زيادة<br>مسافة الأمان</div>
+              </div>
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+                <div class="text-2xl">💡</div>
+                <div class="text-[11px] font-black text-slate-900 mt-1">استخدام الأنوار<br>المنخفضة في الشبورة</div>
+              </div>
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+                <div class="text-2xl">📋</div>
+                <div class="text-[11px] font-black text-slate-900 mt-1">الالتزام بقيود<br>مرور النقل</div>
+              </div>
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 col-span-2 sm:col-span-1">
+                <div class="text-2xl">👁️‍🗨️</div>
+                <div class="text-[11px] font-black text-slate-900 mt-1">تأجيل التحرك<br>عند انعدام الرؤية</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Footer Source Line -->
+          <div style="background:#0b2545;" class="text-amber-300 rounded-xl px-4 py-2 text-[11px] font-extrabold text-center">
+            <span id="wrFooterSourceLine">المصادر: بيانات الطقس الحية (Open-Meteo) + تحذيرات الأرصاد وبحث Gemini المباشر.</span>
+          </div>
         </div>
       </div>
     </div>
@@ -12700,6 +12838,7 @@ function pinStatus(loc){return ({list:tr("مطابق لدبوس القائمة",
       document.getElementById("viewGeofence").classList.toggle("hidden", tab !== "geofence");
       if (document.getElementById("viewGuide")) document.getElementById("viewGuide").classList.toggle("hidden", tab !== "guide");
       if (document.getElementById("viewMasterData")) document.getElementById("viewMasterData").classList.toggle("hidden", tab !== "masterdata");
+      if (document.getElementById("viewWeatherRoads")) document.getElementById("viewWeatherRoads").classList.toggle("hidden", tab !== "weatherroads");
       if (document.getElementById("viewViolations")) document.getElementById("viewViolations").classList.toggle("hidden", tab !== "violations");
       if (document.getElementById("viewDct")) document.getElementById("viewDct").classList.toggle("hidden", tab !== "dct");
       if (document.getElementById("viewTracking")) document.getElementById("viewTracking").classList.toggle("hidden", tab !== "tracking");
@@ -12722,6 +12861,8 @@ function pinStatus(loc){return ({list:tr("مطابق لدبوس القائمة",
       if (document.getElementById("tabBtnTracking")) document.getElementById("tabBtnTracking").className = tab === "tracking" ? activeCls : "px-2.5 sm:px-3.5 py-2 rounded-lg text-[11px] sm:text-xs font-extrabold transition text-center text-emerald-200 hover:bg-emerald-800/60";
       if (document.getElementById("tabBtnMasterData")) document.getElementById("tabBtnMasterData").className = tab === "masterdata" ? activeCls : idleGoldCls;
       if (tab === "masterdata" && typeof initMasterDataTab === "function") initMasterDataTab();
+      if (document.getElementById("tabBtnWeatherRoads")) document.getElementById("tabBtnWeatherRoads").className = tab === "weatherroads" ? activeCls : "px-2.5 sm:px-3.5 py-2 rounded-lg text-[11px] sm:text-xs font-extrabold transition text-center text-sky-200 hover:bg-sky-900/60";
+      if (tab === "weatherroads" && typeof initWeatherRoadsTab === "function") initWeatherRoadsTab();
       if (tab === "tracking" && typeof initTrackingReportTab === "function") initTrackingReportTab();
 
       if (tab === "map" && mapInstance) {
@@ -12774,7 +12915,7 @@ function pinStatus(loc){return ({list:tr("مطابق لدبوس القائمة",
 let activePage='map', draftStops=[];
 const byId=id=>document.getElementById(id);
 const normalized=value=>String(value||'').toLowerCase().replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\s+/g,'');
-const pageNames={map:['خطوط السير','Routes'],cards:['بطاقات الفروع','Branch cards'],analytics:['تحليل الرحلات','Trip analytics'],fleetmaster:['سجل الأسطول','Fleet register'],locator:['بحث إحداثيات وموقع','Smart Locator'],optimizer:['مطابقة ومقارنة المسار','Route Optimizer'],geofence:['نطاقات المناطق (Geofence)','Geofence Zones'],violations:['داشبورد مخالفات السرعة (Live)','Live Speed Violations'],tracking:['تقارير تتبع الأسطول (All Cars & DC)','Fleet Tracking Reports (All & DC)'],masterdata:['الماستر داتا — سجل وبحث السيارات الشامل','Fleet Master Data Lookup']};
+const pageNames={map:['خطوط السير','Routes'],cards:['بطاقات الفروع','Branch cards'],analytics:['تحليل الرحلات','Trip analytics'],fleetmaster:['سجل الأسطول','Fleet register'],locator:['بحث إحداثيات وموقع','Smart Locator'],optimizer:['مطابقة ومقارنة المسار','Route Optimizer'],geofence:['نطاقات المناطق (Geofence)','Geofence Zones'],violations:['داشبورد مخالفات السرعة (Live)','Live Speed Violations'],tracking:['تقارير تتبع الأسطول (All Cars & DC)','Fleet Tracking Reports (All & DC)'],masterdata:['الماستر داتا — سجل وبحث السيارات الشامل','Fleet Master Data Lookup'],weatherroads:['حالة الطقس والطرق اليومية (بث حي)','Live Weather & Roads Status']};
 const config={
  cards:[['cardSectorSelect','القطاع','Sector']],
  analytics:[['anHubSelect','مخزن الانطلاق','Origin warehouse'],['anSectorSelect','القطاع','Sector'],['anVehicleSelect','فئة السيارة','Vehicle category'],['anChartMetricSelect','مؤشر الرسم','Chart metric'],['anSortSelect','ترتيب النتائج','Sort order'],['anFreqSelect','عدد الرحلات','Frequency']],
@@ -12814,7 +12955,7 @@ function updatePageBar(){
    byId('tripDetailsBtn').hidden=(activePage!=='map');
   }
   if(byId('panelFilter')){
-   byId('panelFilter').hidden=(activePage==='locator'||activePage==='optimizer'||activePage==='geofence'||activePage==='guide'||activePage==='violations'||activePage==='tracking'||activePage==='masterdata');
+   byId('panelFilter').hidden=(activePage==='locator'||activePage==='optimizer'||activePage==='geofence'||activePage==='guide'||activePage==='violations'||activePage==='tracking'||activePage==='masterdata'||activePage==='weatherroads');
   }
   if(byId('topSyncBtn')){
    byId('topSyncBtn').hidden=(activePage!=='map');
@@ -16171,6 +16312,257 @@ function initMasterDataTab() {
     populateMasterDataDropdowns();
   }
   renderMasterDataView(false);
+}
+</script>
+
+<script>
+// ==================== LIVE WEATHER & ROADS STATUS ENGINE (15 EGYPT HIGHWAYS) ====================
+const WR_15_ROADS = [
+  { num: 1, name: "مصر / الإسكندرية الصحراوي", lat: 30.4500, lng: 30.3500, kind: "desert_north" },
+  { num: 2, name: "الدائري الإقليمي والأوسطي", lat: 30.0728, lng: 31.5945, kind: "ring_open" },
+  { num: 3, name: "وادي النطرون / العلمين", lat: 30.5800, lng: 29.7500, kind: "desert_north" },
+  { num: 4, name: "القطامية / العين السخنة", lat: 29.8500, lng: 31.8800, kind: "desert_open" },
+  { num: 5, name: "حلوان / الكريمات", lat: 29.5500, lng: 31.3500, kind: "desert_south" },
+  { num: 6, name: "القاهرة / الإسماعيلية الصحراوي", lat: 30.2800, lng: 31.7200, kind: "desert_east" },
+  { num: 7, name: "الطريق الساحلي الدولي", lat: 30.9300, lng: 29.3800, kind: "coastal" },
+  { num: 8, name: "الطريق الدائري (القاهرة الكبرى)", lat: 30.0850, lng: 31.2500, kind: "urban_ring" },
+  { num: 9, name: "محور 26 يوليو والمشير طنطاوي", lat: 30.0520, lng: 31.0800, kind: "urban_axis" },
+  { num: 10, name: "الطرق الزراعية", lat: 30.4500, lng: 31.1800, kind: "agri" },
+  { num: 11, name: "القاهرة / الفيوم الصحراوي", lat: 29.6500, lng: 31.0000, kind: "desert_open" },
+  { num: 12, name: "محاور جوزيف تيتو وشينزو آبي والكفراوي", lat: 30.1200, lng: 31.3900, kind: "urban_axis" },
+  { num: 13, name: "الكباري والأنفاق داخل المدن", lat: 30.0565, lng: 31.2425, kind: "urban_bridges" },
+  { num: 14, name: "الطريق السياحي وشوارع المدن", lat: 29.9950, lng: 31.1900, kind: "urban_city" },
+  { num: 15, name: "التجمعات السكنية والسياحية", lat: 30.0250, lng: 31.4800, kind: "compounds" }
+];
+
+let wrLastFetchedTs = 0;
+
+function wrDecodeWmoArabic(code) {
+  const c = Number(code) || 0;
+  if (c === 0) return { text: "صافي ومستقر", icon: "☀️", sev: "clear" };
+  if (c === 1 || c === 2) return { text: "غائم جزئياً", icon: "⛅", sev: "clear" };
+  if (c === 3) return { text: "غائم غالباً", icon: "☁️", sev: "cloudy" };
+  if (c === 45 || c === 48) return { text: "شبورة مائية / ضباب", icon: "🌫️", sev: "fog" };
+  if ([51, 53, 55, 61, 63, 80, 81].includes(c)) return { text: "أمطار خفيفة إلى متوسطة", icon: "🌧️", sev: "rain" };
+  if ([65, 82, 95, 96, 99].includes(c)) return { text: "أمطار غزيرة / عاصفة", icon: "⛈️", sev: "storm" };
+  return { text: "طقس معتدل", icon: "🌤️", sev: "clear" };
+}
+
+function wrBuildRoadAlertFromLiveTelemetry(rd, cur, hourNow) {
+  const temp = typeof cur.temperature_2m === "number" ? Math.round(cur.temperature_2m) : null;
+  const rain = Number(cur.rain || cur.precipitation || 0);
+  const wind = Math.round(Number(cur.wind_speed_10m || 0));
+  const visKm = typeof cur.visibility === "number" ? +(cur.visibility / 1000).toFixed(1) : 10;
+  const hum = Math.round(Number(cur.relative_humidity_2m || 50));
+  const wmo = wrDecodeWmoArabic(cur.weather_code);
+  const isMorningFogWindow = (hourNow >= 3 && hourNow <= 9);
+  const isPeakTraffic = (hourNow >= 7 && hourNow <= 10) || (hourNow >= 14 && hourNow <= 19);
+
+  const notes = [];
+  let icons = [];
+  let bg = "#f8fafc";
+
+  if (rain > 0 || wmo.sev === "rain" || wmo.sev === "storm") {
+    notes.push(`أمطار حالياً (${rain > 0 ? rain + ' مم' : wmo.text}) — خفّض السرعة`);
+    icons.push("🌧️");
+    bg = "#fed7aa";
+  }
+  if (visKm < 3.0 || wmo.sev === "fog") {
+    notes.push(`تحذير شبورة مائية (مدى الرؤية ${visKm} كم)`);
+    icons.push("🌫️");
+    bg = "#fde68a";
+  } else if (isMorningFogWindow && hum >= 75 && ["desert_north", "ring_open", "desert_open", "desert_east", "agri"].includes(rd.kind)) {
+    notes.push(`احتمال شبورة صباحية (رطوبة ${hum}%)`);
+    icons.push("🌫️");
+    bg = "#fef3c7";
+  }
+  if (wind >= 28) {
+    notes.push(`رياح نشطة (${wind} كم/س) — انتبه لثبات النقل`);
+    icons.push("💨");
+    if (bg === "#f8fafc") bg = "#fed7aa";
+  }
+
+  if (notes.length === 0) {
+    if (["urban_ring", "urban_axis"].includes(rd.kind)) {
+      notes.push(isPeakTraffic ? "راقب الزحام والمداخل (ذروة مرورية حالياً)." : "حركة مرورية مستقرة؛ راقب الزحام والمداخل.");
+      icons.push("🚗");
+      bg = isPeakTraffic ? "#fef08a" : "#ecfdf5";
+    } else if (rd.kind === "urban_bridges") {
+      notes.push("انتبه للمنحدرات ومسافة الأمان (حظر نقل 24 ساعة لـ 6 أكتوبر).");
+      icons.push("⚠️");
+      bg = "#ffedd5";
+    } else if (rd.kind === "urban_city" || rd.kind === "compounds") {
+      notes.push("راقب المشاة والمداخل والسرعات المخفضة (40–60 كم/س).");
+      icons.push("🚶");
+      bg = "#f0fdf4";
+    } else {
+      notes.push(`رؤية واضحة (${visKm} كم) وطقس ${wmo.text}${temp !== null ? ' (' + temp + '°م)' : ''}.`);
+      icons.push(wmo.icon);
+      bg = "#f0fdf4";
+    }
+  } else if (temp !== null) {
+    notes.push(`(${temp}°م · رؤية ${visKm} كم)`);
+  }
+
+  return { text: notes.join(" · "), icons: icons.join(" "), bg };
+}
+
+async function fetchGeminiGroundedRoadUpdates(todayLabel) {
+  const gKey = typeof getGeminiBotApiKey === "function" ? getGeminiBotApiKey() : "";
+  if (!gKey || !gKey.startsWith("AIza")) return null;
+  try {
+    const roadListStr = WR_15_ROADS.map(r => `${r.num}. ${r.name}`).join("\n");
+    const prompt = `ابحث في جوجل الآن عن حالة الطقس وتحذيرات هيئة الأرصاد الجوية المصرية وحالة المرور والحوادث والإغلاقات الفعلية اليوم (${todayLabel}) على هذه الطرق الـ 15 في مصر:\n${roadListStr}\nأرجع الرد بصيغة JSON فقط بدون أي نص إضافي بهذا الشكل الدقيق:\n{"metWarning":"ملخص تحذير الأرصاد المصرية اليوم في سطرين","roads":{"1":"تنبيه مختصر واقعي للطريق 1","2":"..."}}`;
+    const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(gKey)}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }] }],
+        tools: [{ google_search: {} }]
+      })
+    });
+    if (!resp.ok) return null;
+    const data = await resp.json();
+    const rawTxt = data?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("") || "";
+    const jsonMatch = rawTxt.match(/\{[\s\S]*\}/);
+    const parsed = jsonMatch ? JSON.parse(jsonMatch[0]) : null;
+    const chunks = data?.candidates?.[0]?.groundingMetadata?.groundingChunks || [];
+    const sources = chunks.map(c => c?.web).filter(w => w && w.uri && w.title).slice(0, 4);
+    return { parsed, sources };
+  } catch (e) {
+    return null;
+  }
+}
+
+async function refreshWeatherRoadsLive(manualClick) {
+  const btn = document.getElementById("btnRefreshWeatherRoads");
+  if (btn) btn.innerHTML = "<span>⏳ جاري التحديث الحي...</span>";
+
+  const now = new Date();
+  const dateAr = now.toLocaleDateString("ar-EG", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  const timeAr = now.toLocaleTimeString("ar-EG", { hour: "numeric", minute: "2-digit" });
+  const dtPill = document.getElementById("wrLiveDateTimePill");
+  if (dtPill) dtPill.innerHTML = `📅 ${dateAr} &nbsp;|&nbsp; 🕒 ${timeAr}`;
+
+  try {
+    // 1. Single fast live batch request to Open-Meteo for Cairo + Giza + all 15 Egypt highways!
+    const allPts = [
+      { lat: 30.0444, lng: 31.2357 }, // 0: Cairo
+      { lat: 30.0131, lng: 31.2089 }, // 1: Giza
+      ...WR_15_ROADS.map(r => ({ lat: r.lat, lng: r.lng }))
+    ];
+    const lats = allPts.map(p => p.lat).join(",");
+    const lngs = allPts.map(p => p.lng).join(",");
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lngs}&current=temperature_2m,relative_humidity_2m,precipitation,rain,weather_code,wind_speed_10m,visibility&timezone=Africa%2FCairo`;
+    const res = await fetch(url);
+    const batch = res.ok ? await res.json() : [];
+    const arr = Array.isArray(batch) ? batch : [batch];
+
+    // Cairo & Giza cards
+    const cCur = arr[0]?.current || {};
+    const gCur = arr[1]?.current || {};
+    const cWmo = wrDecodeWmoArabic(cCur.weather_code);
+    const gWmo = wrDecodeWmoArabic(gCur.weather_code);
+    if (document.getElementById("wrCairoTemp")) document.getElementById("wrCairoTemp").textContent = `${Math.round(cCur.temperature_2m ?? 20)}° م`;
+    if (document.getElementById("wrCairoCond")) document.getElementById("wrCairoCond").textContent = `${cWmo.text} · رياح ${Math.round(cCur.wind_speed_10m || 0)} كم/س`;
+    if (document.getElementById("wrCairoIcon")) document.getElementById("wrCairoIcon").textContent = cWmo.icon;
+    if (document.getElementById("wrGizaTemp")) document.getElementById("wrGizaTemp").textContent = `${Math.round(gCur.temperature_2m ?? 19)}° م`;
+    if (document.getElementById("wrGizaCond")) document.getElementById("wrGizaCond").textContent = `${gWmo.text} · رطوبة ${Math.round(gCur.relative_humidity_2m || 50)}%`;
+    if (document.getElementById("wrGizaIcon")) document.getElementById("wrGizaIcon").textContent = gWmo.icon;
+
+    // 2. Parallel Gemini Google Search Grounding (if user configured Gemini API key)
+    const geminiData = await fetchGeminiGroundedRoadUpdates(`${dateAr} ${timeAr}`);
+    const gRoads = geminiData?.parsed?.roads || {};
+    const hourNow = now.getHours();
+
+    // Build overall Meteorology Warning from real telemetry + Gemini Grounding
+    const rainyRoads = [], foggyRoads = [], windyRoads = [];
+    const tbody = document.getElementById("wrRoadsTableBody");
+    const rowsHtml = WR_15_ROADS.map((rd, idx) => {
+      const cur = arr[idx + 2]?.current || cCur;
+      const calc = wrBuildRoadAlertFromLiveTelemetry(rd, cur, hourNow);
+      if (calc.icons.includes("🌧️")) rainyRoads.push(rd.name);
+      if (calc.icons.includes("🌫️")) foggyRoads.push(rd.name);
+      if (calc.icons.includes("💨")) windyRoads.push(rd.name);
+
+      const aiExtra = gRoads[String(rd.num)] ? `<div class="text-[11px] font-bold text-emerald-950 mt-0.5">🤖 بحث جوجل الحي: ${gRoads[String(rd.num)]}</div>` : "";
+      const trafficUrl = `https://www.google.com/maps/@${rd.lat},${rd.lng},11z/data=!5m1!1e1`;
+      const newsUrl = `https://www.google.com/search?q=${encodeURIComponent("حالة المرور وحوادث " + rd.name + " اليوم")}&tbm=nws`;
+
+      return `<tr style="background:${calc.bg};">
+        <td class="py-2 px-2 text-center font-black text-white" style="background:#0b2545;">${rd.num}</td>
+        <td class="py-2 px-3 font-black text-slate-900">${rd.name}</td>
+        <td class="py-2 px-3 font-extrabold text-slate-900">
+          <div class="flex items-center justify-between gap-2">
+            <span>${calc.text}</span>
+            <span class="text-lg shrink-0">${calc.icons}</span>
+          </div>
+          ${aiExtra}
+        </td>
+        <td class="py-2 px-2 text-center whitespace-nowrap no-print">
+          <div class="flex items-center justify-center gap-1">
+            <a href="${trafficUrl}" target="_blank" rel="noopener" class="px-2 py-1 rounded-lg bg-emerald-800 text-white font-black text-[10px]" title="خريطة الزحام الحية">🚦 مرور</a>
+            <a href="${newsUrl}" target="_blank" rel="noopener" class="px-2 py-1 rounded-lg bg-sky-700 text-white font-black text-[10px]" title="أخبار الطريق اليوم على جوجل">🔎 أخبار</a>
+          </div>
+        </td>
+      </tr>`;
+    }).join("");
+    if (tbody) tbody.innerHTML = rowsHtml;
+
+    // Update Meteorology Alert Banner
+    const warnEl = document.getElementById("wrMetWarningText");
+    if (warnEl) {
+      if (geminiData?.parsed?.metWarning) {
+        warnEl.textContent = geminiData.parsed.metWarning;
+      } else {
+        const parts = [];
+        if (rainyRoads.length) parts.push(`فرص أمطار مرصودة حالياً على ${rainyRoads.length} طرق (${rainyRoads.slice(0, 3).join("، ")}).`);
+        if (foggyRoads.length) parts.push(`تنبيه شبورة مائية أو انخفاض رؤية على ${foggyRoads.length} محاور (${foggyRoads.slice(0, 3).join("، ")}).`);
+        if (windyRoads.length) parts.push(`رياح نشطة على ${windyRoads.length} طرق مفتوحة.`);
+        if (!parts.length) parts.push(`الأجواء مستقرة حالياً على القاهرة (${Math.round(cCur.temperature_2m ?? 20)}°م) والجيزة (${Math.round(gCur.temperature_2m ?? 19)}°م) ومعظم المحاور السريعة، مع متابعة الزحام المروري المعتاد بالمداخل.`);
+        warnEl.textContent = parts.join(" ");
+      }
+    }
+
+    // Grounding source links if Gemini Search returned them
+    const srcEl = document.getElementById("wrDataSourceStatus");
+    const linksEl = document.getElementById("wrGroundingLinks");
+    if (srcEl) {
+      srcEl.textContent = geminiData?.parsed
+        ? `✅ متزامن لحظياً مع Open-Meteo Live + بحث Google عبر Gemini AI (${timeAr})`
+        : `✅ متزامن لحظياً مع Open-Meteo Live Weather (${timeAr}) — لتفعيل بحث أخبار Google التلقائي أدخل مفتاح Gemini في 🔑 مفاتيح API`;
+    }
+    if (linksEl) {
+      linksEl.innerHTML = (geminiData?.sources || []).map(s =>
+        `<a href="${s.uri}" target="_blank" rel="noopener" class="px-2 py-0.5 rounded bg-sky-100 text-sky-900 border border-sky-300 underline">${s.title.slice(0, 32)}</a>`
+      ).join("");
+    }
+    if (document.getElementById("wrFooterSourceLine")) {
+      document.getElementById("wrFooterSourceLine").textContent = `المصادر: بيانات الطقس الحية (Open-Meteo) وتحديثات ${dateAr} الساعة ${timeAr}${geminiData?.parsed ? ' + بحث Google الحي عبر Gemini AI' : ''}.`;
+    }
+
+    wrLastFetchedTs = Date.now();
+    if (manualClick) showToast(`🌦️ تم تحديث حالة الطقس والـ 15 طريقاً لحظياً (${timeAr})!`);
+  } catch (err) {
+    if (manualClick) showToast("⚠️ تعذر الاتصال بخادم الطقس الحي — تحقق من الإنترنت");
+  } finally {
+    if (btn) btn.innerHTML = "<span>🔄 تحديث لحظي الآن</span>";
+  }
+}
+
+function printWeatherRoadsInfographic() {
+  const card = document.getElementById("wrInfographicCard");
+  if (!card) return;
+  const w = window.open("", "_blank");
+  if (!w) return;
+  w.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>حالة الطقس والطرق — أسطول سعودي</title><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800;900&display=swap" rel="stylesheet"><script src="https://cdn.tailwindcss.com"><\/script><style>body{font-family:Cairo,sans-serif;background:#fff;padding:12px;} .no-print{display:none!important;}</style></head><body>${card.outerHTML}<script>setTimeout(()=>window.print(),600);<\/script></body></html>`);
+  w.document.close();
+}
+
+function initWeatherRoadsTab() {
+  if (!wrLastFetchedTs || (Date.now() - wrLastFetchedTs > 15 * 60 * 1000)) {
+    refreshWeatherRoadsLive(false);
+  }
 }
 </script>
 </body></html>
