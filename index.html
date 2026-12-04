@@ -2749,7 +2749,7 @@ function drawLocalMap(map,english){
   </div>
   <div class="toolbarActions pro-toolbar-rows">
     <div class="pro-toolbar-row">
-      <button id="panelFilter" type="button" onclick="openPageFilters()" class="pro-tb-btn pro-tb-primary"></button>
+      <button id="panelFilter" type="button" onclick="openPageFilters()" style="background:#065f46!important;color:#ffffff!important;border:1.5px solid #064e3b!important;" class="pro-tb-btn pro-tb-primary"></button>
       <button id="routePreviewBtn" type="button" onclick="openRoutePreviewModal()" class="pro-tb-btn pro-tb-emerald">🧭 معاينة المسار</button>
       <button id="tripDetailsBtn" type="button" onclick="openTripDetailsModal()" class="pro-tb-btn pro-tb-light">📋 تفاصيل الرحلة</button>
       <button id="speedLimitsBtn" type="button" onclick="openSpeedLimitsModal()" class="pro-tb-btn pro-tb-amber">⚖️ السرعات والغرامات</button>
@@ -3863,13 +3863,13 @@ function drawLocalMap(map,english){
             <button type="button" onclick="document.getElementById('trkExcelUploadInput').click()" class="bg-emerald-800 hover:bg-emerald-900 text-white font-black text-xs px-4 py-2.5 rounded-xl shadow-sm transition">
               📂 رفع شيت Excel / CSV جديد
             </button>
-            <button type="button" onclick="exportTrackingInfographic('summary')" class="bg-gradient-to-l from-emerald-800 to-teal-700 hover:from-emerald-900 hover:to-teal-800 text-white font-black text-xs px-3.5 py-2.5 rounded-xl shadow-md transition">
+            <button type="button" onclick="exportTrackingInfographic('summary')" style="background:#065f46!important;color:#ffffff!important;border:1.5px solid #064e3b!important;" class="font-black text-xs px-3.5 py-2.5 rounded-xl shadow-md transition">
               📊 إنفوجرافيك ملخص (إدارة عليا)
             </button>
-            <button type="button" onclick="exportTrackingInfographic('detailed')" class="bg-gradient-to-l from-amber-500 to-yellow-400 hover:from-amber-600 hover:to-yellow-500 text-slate-950 font-black text-xs px-3.5 py-2.5 rounded-xl shadow-md transition">
+            <button type="button" onclick="exportTrackingInfographic('detailed')" style="background:#f59e0b!important;color:#0f172a!important;border:1.5px solid #d97706!important;" class="font-black text-xs px-3.5 py-2.5 rounded-xl shadow-md transition">
               📋 إنفوجرافيك إجمالي (مفصل بالفئات)
             </button>
-            <button type="button" onclick="exportTrackingReportCsv('both')" class="bg-sky-700 hover:bg-sky-800 text-white font-black text-xs px-3.5 py-2.5 rounded-xl shadow-sm transition">
+            <button type="button" onclick="exportTrackingReportCsv('both')" style="background:#0369a1!important;color:#ffffff!important;border:1.5px solid #075985!important;" class="font-black text-xs px-3.5 py-2.5 rounded-xl shadow-sm transition">
               📊 تصدير التقريرين معاً
             </button>
           </div>
@@ -3924,7 +3924,7 @@ function drawLocalMap(map,english){
             </select>
           </div>
           <div class="flex items-end gap-1.5">
-            <button type="button" onclick="toggleTrackingMapPanel()" class="flex-1 h-9 bg-teal-700 hover:bg-teal-800 text-white font-black text-xs rounded-lg shadow-sm">
+            <button type="button" onclick="toggleTrackingMapPanel()" style="background:#0f766e!important;color:#ffffff!important;" class="flex-1 h-9 font-black text-xs rounded-lg shadow-sm">
               🗺️ إظهار / إخفاء خريطة السيارات
             </button>
             <button type="button" onclick="resetTrackingFilters()" class="h-9 px-3 bg-slate-200 hover:bg-slate-300 text-slate-800 font-black text-xs rounded-lg">
@@ -3935,7 +3935,7 @@ function drawLocalMap(map,english){
 
         <!-- Interactive Live Map for Tracked Vehicles -->
         <div id="trkMapWrap" class="rounded-2xl overflow-hidden border-2 border-emerald-300 shadow-sm relative" style="height:380px;">
-          <div style="position:absolute;top:10px;left:10px;z-index:1150;display:flex;gap:5px;flex-wrap:wrap;">
+          <div style="position:absolute;top:10px;right:10px;z-index:1150;display:flex;gap:5px;flex-wrap:wrap;">
             <button type="button" onclick="setTrackingMapBase('gmaps')" class="px-2.5 py-1 rounded-lg bg-white/95 border border-emerald-500 text-emerald-950 font-black text-[11px] shadow">🗺️ شوارع (ArcGIS)</button>
             <button type="button" onclick="setTrackingMapBase('sat')" class="px-2.5 py-1 rounded-lg bg-white/95 border border-slate-300 text-slate-800 font-black text-[11px] shadow">🛰️ قمر صناعي</button>
             <button type="button" onclick="setTrackingMapBase('arcgis')" class="px-2.5 py-1 rounded-lg bg-white/95 border border-slate-300 text-slate-800 font-black text-[11px] shadow">🧭 CARTO</button>
@@ -3983,7 +3983,7 @@ function drawLocalMap(map,english){
             <button type="button" onclick="document.getElementById('mdExcelUploadInput').click()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-black text-xs px-3.5 py-2 rounded-xl shadow-sm transition">
               📂 رفع نسخة Excel / CSV
             </button>
-            <a href="https://docs.google.com/spreadsheets/d/1-kDjinLHlEfm-pokdQ1xnWTVfMHZ04bf7fN8fAAwvWU/edit?gid=1338113864#gid=1338113864" target="_blank" rel="noopener" class="bg-sky-700 hover:bg-sky-800 text-white font-black text-xs px-3.5 py-2 rounded-xl shadow-sm transition">
+            <a href="https://docs.google.com/spreadsheets/d/1-kDjinLHlEfm-pokdQ1xnWTVfMHZ04bf7fN8fAAwvWU/edit?gid=1338113864#gid=1338113864" target="_blank" rel="noopener" style="background:#0369a1!important;color:#ffffff!important;" class="font-black text-xs px-3.5 py-2 rounded-xl shadow-sm transition">
               📊 فتح شيت Google الأصلي
             </a>
           </div>
@@ -8875,7 +8875,7 @@ body [class*=bg-gradient-]{background-image:none!important}body button:not(.leaf
       stopGpsSimulation();
       currentOriginId = document.getElementById("multiOriginSelect").value;
       document.getElementById("originSelect").value = currentOriginId;
-      document.getElementById("simOriginSelect").value = currentOriginId;
+      ((_el => { if (_el) _el.value = currentOriginId; })(document.getElementById("simOriginSelect")));
       updateHubButtonsUI();
       refreshAllViews();
     }
@@ -8978,7 +8978,7 @@ body [class*=bg-gradient-]{background-image:none!important}body button:not(.leaf
       stopGpsSimulation();
       currentOriginId = hubId;
       document.getElementById("originSelect").value = hubId;
-      document.getElementById("simOriginSelect").value = hubId;
+      ((_el => { if (_el) _el.value = hubId; })(document.getElementById("simOriginSelect")));
       const mo = document.getElementById("multiOriginSelect");
       if (mo) mo.value = hubId;
       updateHubButtonsUI();
@@ -9047,7 +9047,7 @@ body [class*=bg-gradient-]{background-image:none!important}body button:not(.leaf
     function handleOriginSelectChange() {
       stopGpsSimulation();
       currentOriginId = document.getElementById("originSelect").value;
-      document.getElementById("simOriginSelect").value = currentOriginId;
+      ((_el => { if (_el) _el.value = currentOriginId; })(document.getElementById("simOriginSelect")));
       const mo = document.getElementById("multiOriginSelect");
       if (mo) mo.value = currentOriginId;
       updateHubButtonsUI();
@@ -9057,7 +9057,7 @@ body [class*=bg-gradient-]{background-image:none!important}body button:not(.leaf
     function handleDestSelectChange() {
       stopGpsSimulation();
       currentDestId = document.getElementById("destSelect").value;
-      document.getElementById("simBranchSelect").value = currentDestId;
+      ((_el => { if (_el) _el.value = currentDestId; })(document.getElementById("simBranchSelect")));
       refreshAllViews();
     }
 
@@ -9068,8 +9068,8 @@ body [class*=bg-gradient-]{background-image:none!important}body button:not(.leaf
       currentDestId = temp;
       document.getElementById("originSelect").value = currentOriginId;
       document.getElementById("destSelect").value = currentDestId;
-      document.getElementById("simOriginSelect").value = currentOriginId;
-      document.getElementById("simBranchSelect").value = currentDestId;
+      ((_el => { if (_el) _el.value = currentOriginId; })(document.getElementById("simOriginSelect")));
+      ((_el => { if (_el) _el.value = currentDestId; })(document.getElementById("simBranchSelect")));
       updateHubButtonsUI();
       refreshAllViews();
     }
@@ -9082,7 +9082,7 @@ body [class*=bg-gradient-]{background-image:none!important}body button:not(.leaf
       }
       currentDestId = destId;
       document.getElementById("destSelect").value = destId;
-      document.getElementById("simBranchSelect").value = destId;
+      ((_el => { if (_el) _el.value = destId; })(document.getElementById("simBranchSelect")));
       renderSelectedMasterVehicleCard();
       renderActiveVehiclePolicyBanner();
       renderNearestHubAdvisor();
@@ -12265,8 +12265,7 @@ function pinStatus(loc){return ({list:tr("مطابق لدبوس القائمة",
     function renderAnalyticsTable(dataInput) {
       const data = dataInput || getFilteredAnalyticsRecords();
       const unloadMins = getUnloadMinutes();
-      document.getElementById("analyticsTableTitle").textContent =
-        `جدول تحليل بيانات الفروع (${data.rows.length} موقع) — المركبة: ${data.vehSpec.name} — وقت التنزيل في الفرع: ${unloadMins} دقيقة`;
+      ((_el => { if (_el) _el.textContent = `جدول تحليل بيانات الفروع (${data.rows.length} موقع) — المركبة: ${data.vehSpec.name} — وقت التنزيل في الفرع: ${unloadMins} دقيقة`; })(document.getElementById("analyticsTableTitle")));
 
       setTimeout(() => { const tbl = document.querySelector("#analyticsBottomScrollWrap table"); const inner = document.getElementById("analyticsTopScrollInner"); if (tbl && inner) inner.style.width = tbl.scrollWidth + "px"; }, 40);
       const tbody = document.getElementById("analyticsTableBody");
@@ -12371,6 +12370,8 @@ function pinStatus(loc){return ({list:tr("مطابق لدبوس القائمة",
     }
 
     function updateSimulator() {
+      if (!document.getElementById("simOutputBoxes")) return;
+
       const origId = document.getElementById("simOriginSelect").value || currentOriginId;
       const destId = document.getElementById("simBranchSelect").value || currentDestId;
       const vehId = document.getElementById("simVehicleSelect").value || currentFleetVehicleId;
@@ -12381,7 +12382,7 @@ function pinStatus(loc){return ({list:tr("مطابق لدبوس القائمة",
       const unloadMins = getUnloadMinutes();
 
       const rt = computeRoutePair(origId, destId, vehSpec.modeGroup, vehSpec.id);
-      document.getElementById("simActiveHubBadge").textContent = `من ${shortLocName(rt.orig)} إلى ${shortLocName(rt.dest)} (${vehSpec.name})`;
+      ((_el => { if (_el) _el.textContent = `من ${shortLocName(rt.orig)} إلى ${shortLocName(rt.dest)} (${vehSpec.name})`; })(document.getElementById("simActiveHubBadge")));
 
       let oneWayKm = rt.d1;
       let oneWayMin = rt.t1;
@@ -12389,7 +12390,7 @@ function pinStatus(loc){return ({list:tr("مطابق لدبوس القائمة",
       if (mode === "alt2") { oneWayKm = rt.d3; oneWayMin = rt.t3; }
 
       if(oneWayKm==null || oneWayMin==null){
-        document.getElementById("simOutputBoxes").textContent="هذا البديل غير متاح في المصدر المحدد.";
+        ((_el => { if (_el) _el.textContent = "هذا البديل غير متاح في المصدر المحدد."; })(document.getElementById("simOutputBoxes")));
         return;
       }
       const totalKm = +(oneWayKm * 2 * trips).toFixed(1);
@@ -13073,7 +13074,7 @@ function applyFilters(){
  }
  currentTripType=byId('tripTypeSelect').value;currentOriginId=byId('originSelect').value;currentDestId=byId('destSelect').value;const useAutoOrder=byId('draft_autoSortToggle').checked;byId('autoSortToggle').checked=useAutoOrder;manualMultiTripStops=draftStops.slice();multiTripStops=useAutoOrder?sortStopsByProximity(currentOriginId,manualMultiTripStops):manualMultiTripStops.slice();
  for(const id of ['originSelect','simOriginSelect','multiOriginSelect'])byId(id).value=currentOriginId;
- byId('simBranchSelect').value=currentDestId;populateMasterVehicleSelector();byId('masterVehicleSelect').value=chosen;handleMasterVehicleSelection();updateHubButtonsUI();
+ if(byId('simBranchSelect'))byId('simBranchSelect').value=currentDestId;populateMasterVehicleSelector();byId('masterVehicleSelect').value=chosen;handleMasterVehicleSelection();updateHubButtonsUI();
  }else{config[activePage].forEach(([id])=>copy(id));if(activePage==='fleetmaster')renderFleetMasterDirectory();if(activePage==='analytics')runComprehensiveAnalytics();if(activePage==='cards')renderAllInfographicCards()}
  updatePageBar();byId('detailFilters').close();window.scrollTo(0,0);
  if(mapInstance)setTimeout(()=>mapInstance.invalidateSize(),120);
@@ -14835,7 +14836,7 @@ document.addEventListener('DOMContentLoaded', () => {
   📲 تثبيت التطبيق
 </button>
 <script>
-  if ('serviceWorker' in navigator) {
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('./sw.js').catch(err => console.warn('SW error:', err));
     });
@@ -15465,7 +15466,7 @@ function renderTrackingReportView() {
           <td class="py-2 px-2 text-center whitespace-nowrap">
             ${v.locInfo.valid ? `<div class="flex items-center justify-center gap-1">
               <button type="button" onclick="focusTrackedCarOnMap(${v.lat},${v.lng},'${v.code.replace(/'/g,"")}','${v.locInfo.exactPlace.replace(/'/g,"")}')" class="px-2 py-1 rounded bg-emerald-700 text-white font-black text-[10px]" title="عرض على الخريطة">📍</button>
-              <a href="${gUrl}" target="_blank" rel="noopener" class="px-2 py-1 rounded bg-sky-700 text-white font-black text-[10px]" title="فتح في خرائط جوجل">Maps</a>
+              <a href="${gUrl}" target="_blank" rel="noopener" style="background:#0369a1!important;color:#ffffff!important;" class="px-2 py-1 rounded font-black text-[10px]" title="فتح في خرائط جوجل">Maps</a>
             </div>` : "—"}
           </td>
         </tr>`;
@@ -16361,7 +16362,7 @@ async function refreshWeatherRoadsLive(manualClick) {
         <td class="py-2 px-2 text-center whitespace-nowrap no-print">
           <div class="flex items-center justify-center gap-1">
             <a href="${trafficUrl}" target="_blank" rel="noopener" class="px-2 py-1 rounded-lg bg-emerald-800 text-white font-black text-[10px]" title="خريطة الزحام الحية">🚦 مرور</a>
-            <a href="${newsUrl}" target="_blank" rel="noopener" class="px-2 py-1 rounded-lg bg-sky-700 text-white font-black text-[10px]" title="أخبار الطريق اليوم على جوجل">🔎 أخبار</a>
+            <a href="${newsUrl}" target="_blank" rel="noopener" style="background:#0369a1!important;color:#ffffff!important;" class="px-2 py-1 rounded-lg font-black text-[10px]" title="أخبار الطريق اليوم على جوجل">🔎 أخبار</a>
           </div>
         </td>
       </tr>`;
@@ -16422,6 +16423,22 @@ function initWeatherRoadsTab() {
   if (!wrLastFetchedTs || (Date.now() - wrLastFetchedTs > 15 * 60 * 1000)) {
     refreshWeatherRoadsLive(false);
   }
+}
+</script>
+
+
+<script>
+if (typeof window.openEnterpriseDiagnosticsModal !== 'function') {
+  window.openEnterpriseDiagnosticsModal = function() {
+    let dlg = document.getElementById('enterpriseDiagnosticsModal');
+    if (dlg) dlg.remove();
+    dlg = document.createElement('dialog');
+    dlg.id = 'enterpriseDiagnosticsModal';
+    dlg.style.cssText = 'border:none;border-radius:18px;padding:0;width:min(95vw,600px);box-shadow:0 24px 64px rgba(0,0,0,.38);font-family:Cairo,sans-serif;direction:rtl;';
+    dlg.innerHTML = `<div style="background:#065f46;color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;"><strong>🛠️ مركز تشخيص النظام</strong><button type="button" onclick="this.closest('dialog').close()" style="background:rgba(255,255,255,.2);color:#fff;border:none;border-radius:8px;padding:4px 10px;cursor:pointer;">✕</button></div><div style="padding:16px;font-size:13px;line-height:1.8;"><div>🌐 حالة الشبكة: <b>${navigator.onLine ? '🟢 متصل' : '🔴 غير متصل'}</b></div><div>📍 عدد المواقع المسجلة: <b>${typeof LOCATIONS !== 'undefined' ? LOCATIONS.length : 0}</b></div><div>🚗 وضع المركبة الحالي: <b>${typeof currentVehicleMode !== 'undefined' ? currentVehicleMode : 'jumbo'}</b></div><div>🚫 فلاتر الطريق النشطة: <b>${typeof getRoadAvoidModeLabel === 'function' ? getRoadAvoidModeLabel() : 'عادي'}</b></div></div>`;
+    document.body.appendChild(dlg);
+    dlg.showModal();
+  };
 }
 </script>
 
