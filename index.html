@@ -8848,6 +8848,7 @@ body [class*=bg-gradient-]{background-image:none!important}body button:not(.leaf
 
       routeLayerGroup = L.layerGroup().addTo(mapInstance);
       refreshAllViews();
+      setTimeout(() => { try { if (mapInstance) mapInstance.invalidateSize(); } catch (e) {} }, 250);
     }
 
     function showToast(msg) {
@@ -12716,9 +12717,7 @@ const byId=id=>document.getElementById(id);
 const normalized=value=>String(value||'').toLowerCase().replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\s+/g,'');
 const pageNames={map:['خطوط السير','Routes'],cards:['بطاقات الفروع','Branch cards'],analytics:['تحليل المسارات وحاسبة التكلفة الذكية','Smart Route & Cost Calculator'],fleetmaster:['سجل الأسطول','Fleet register'],locator:['بحث إحداثيات وموقع','Smart Locator'],optimizer:['مطابقة ومقارنة المسار','Route Optimizer'],geofence:['نطاقات المناطق (Geofence)','Geofence Zones'],violations:['داشبورد مخالفات السرعة (Live)','Live Speed Violations'],tracking:['تقارير تتبع الأسطول (All Cars & DC)','Fleet Tracking Reports (All & DC)'],masterdata:['الماستر داتا — سجل وبحث السيارات الشامل','Fleet Master Data Lookup'],weatherroads:['حالة الطقس والطرق اليومية (بث حي)','Live Weather & Roads Status']};
 const config={
- cards:[['cardSectorSelect','القطاع','Sector']],
- analytics:[['anHubSelect','مخزن الانطلاق','Origin warehouse'],['anSectorSelect','القطاع','Sector'],['anVehicleSelect','فئة السيارة','Vehicle category'],['anChartMetricSelect','مؤشر الرسم','Chart metric'],['anSortSelect','ترتيب النتائج','Sort order'],['anFreqSelect','عدد الرحلات','Frequency']],
- fleetmaster:[['fmTabDeptSelect','الإدارة','Department'],['fmTabTypeSelect','نوع السيارة','Vehicle type'],['fmTabFuelSelect','الوقود','Fuel'],['fmTabGpsSelect','التجهيزات','Equipment'],['fmTabSearchInput','بحث باللوحة أو الوصف أو الفرع','Search plate, description or branch']]
+ cards:[['cardSectorSelect','القطاع','Sector']]
 };
 function openTripDetailsModal(){
  renderTopTimingBanner();
@@ -12776,7 +12775,7 @@ function updatePageBar(){
  if(typeof renderCorridorsOnMap==='function'&&mapInstance)renderCorridorsOnMap(mapInstance,currentLang==='en');
 }
 function configureOptions(){
- const set=(id,entries,all)=>{const el=byId(id),prior=el.value;el.replaceChildren(new Option(all,'all'),...entries.map(([v,l])=>new Option(l,v)));if([...el.options].some(o=>o.value===prior))el.value=prior};
+ const set=(id,entries,all)=>{const el=byId(id);if(!el)return;const prior=el.value;el.replaceChildren(new Option(all,'all'),...entries.map(([v,l])=>new Option(l,v)));if([...el.options].some(o=>o.value===prior))el.value=prior};
  const counts=key=>{const out=new Map();FLEET_MASTER_VEHICLES.forEach(v=>{const k=v[key]||'unknown';out.set(k,(out.get(k)||0)+1)});return [...out]};
  for(const [id,key] of [['masterDeptFilter','dept'],['fmTabDeptSelect','dept'],['fmTabTypeSelect','vehType'],['fmTabFuelSelect','fuelType']]){
  const labels={DC:'المخازن والإمداد',PC:'السيارات الإدارية','E-Commerce':'التجارة الإلكترونية','Modern Trade':'مودرن تريد',Engineering:'الهندسية',Operations:'العمليات',Fleet:'الأسطول',Procurement:'المشتريات',HORECA:'هوريكا',unknown:'غير مسجل',Diesel:'سولار',Electric:'كهرباء'};
@@ -13082,7 +13081,7 @@ function applyFilters(){
 window.addEventListener('DOMContentLoaded',()=>{
  const dlg=byId('detailFilters');const store=document.createElement('div');store.hidden=true;while(dlg.firstChild)store.append(dlg.firstChild);dlg.append(store);
  dlg.insertAdjacentHTML('beforeend','<div class="drawerHead"><h2 id="filterTitle"></h2><button aria-label="إغلاق" onclick="this.closest(\'dialog\').close()">×</button></div><div class="drawerGroups" id="filterFields"></div><div class="drawerFoot"><p id="filterMessage" role="status"></p><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><button id="applyFilters" onclick="applyFilters()"></button><button type="button" id="clearFiltersBtn" onclick="resetAllFiltersToStandard()" style="background:#f1f5f9;color:#0f172a;border:1.5px solid #cbd5e1;border-radius:10px;font-weight:800;cursor:pointer;">🧹 مسح الفلاتر (الافتراضي)</button></div></div>');
- for(const defs of Object.values(config))for(const [id] of defs){const control=byId(id);if(id==='cardSectorSelect')control.hidden=true;else{control.parentElement.hidden=true;if(control.parentElement.parentElement&&[...control.parentElement.parentElement.children].every(c=>c.hidden))control.parentElement.parentElement.hidden=true;}}
+ for(const defs of Object.values(config))for(const [id] of defs){const control=byId(id);if(!control)continue;if(id==='cardSectorSelect')control.hidden=true;else{if(control.parentElement)control.parentElement.hidden=true;if(control.parentElement.parentElement&&[...control.parentElement.parentElement.children].every(c=>c.hidden))control.parentElement.parentElement.hidden=true;}}
  const info=byId('tripInfo');
  if(info){
   for(const id of ['selectedMasterVehicleCard','nearestHubAdvisorBox','topTimingBanner','activeVehiclePolicyBanner']){

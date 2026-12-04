@@ -6,7 +6,7 @@
  */
 
 const CACHE_PREFIX = 'seoudi-fleet-';
-const CACHE_NAME = 'seoudi-fleet-enterprise-v3';
+const CACHE_NAME = 'seoudi-fleet-enterprise-v4';
 const STATIC_ASSETS = [
   './',
   './index.html',
