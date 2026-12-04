@@ -3077,14 +3077,17 @@ function drawLocalMap(map,english){
         <!-- Row A: Official Zone Filter Pills (المناطق — Zones من شيت لوكيشن الفروع والمخازن) -->
         <div class="flex flex-wrap items-center gap-1.5">
           <span id="lblSectorBar" class="text-xs font-extrabold text-emerald-900 shrink-0 ml-1">المناطق (Zones):</span>
-          <button onclick="filterSector('all')" id="secBtn_all" class="sec-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-700 text-white shadow-sm">كل المواقع (37)</button>
-          <button onclick="filterSector('المخازن والدارك ستور')" id="secBtn_hubs" class="sec-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-emerald-50">المخازن والدارك ستور والإدارة (9)</button>
+          <button onclick="filterSector('all')" id="secBtn_all" class="sec-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-700 text-white shadow-sm">كل المواقع (88)</button>
+          <button onclick="filterSector('المخازن والدارك ستور')" id="secBtn_hubs" class="sec-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-emerald-50">المخازن والدارك ستور والإدارة (10)</button>
           <button onclick="filterSector('أكتوبر وزايد')" id="secBtn_oct" class="sec-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-emerald-50">منطقة أكتوبر والشيخ زايد (4)</button>
           <button onclick="filterSector('المهندسين والدقي والزمالك')" id="secBtn_giza" class="sec-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-emerald-50">منطقة الجيزة والمهندسين والدقي (4)</button>
           <button onclick="filterSector('المعادي')" id="secBtn_maadi" class="sec-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-emerald-50">منطقة المعادي (2)</button>
           <button onclick="filterSector('مدينة نصر ومصر الجديدة')" id="secBtn_nasr" class="sec-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-emerald-50">منطقة مدينة نصر ومصر الجديدة (6)</button>
           <button onclick="filterSector('القاهرة الجديدة والمدن')" id="secBtn_newcairo" class="sec-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-emerald-50">منطقة التجمع والقاهرة الجديدة والمدن (8)</button>
           <button onclick="filterSector('الساحل والمنصورة')" id="secBtn_coast" class="sec-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-emerald-50">منطقة الساحل والمنصورة (4)</button>
+          <button onclick="filterSector('ورش ومراكز صيانة')" id="secBtn_workshops" class="sec-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold bg-orange-50 text-orange-950 border border-orange-300 hover:bg-orange-100">🔧 ورش ومراكز صيانة (20)</button>
+          <button onclick="filterSector('مصانع وموردين ومدابح')" id="secBtn_factories" class="sec-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold bg-purple-50 text-purple-950 border border-purple-300 hover:bg-purple-100">🏭 مصانع وموردين ومدابح (11)</button>
+          <button onclick="filterSector('أماكن أخرى وعملاء')" id="secBtn_other" class="sec-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold bg-sky-50 text-sky-950 border border-sky-300 hover:bg-sky-100">📌 أماكن أخرى وعملاء (19)</button>
           <button onclick="filterSector('العين السخنة')" id="secBtn_sokhna" style="display:none!important" class="sec-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">العين السخنة (0)</button>
           <button onclick="filterSector('مواقع الدعم والورش')" id="secBtn_support" style="display:none!important" class="sec-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">مواقع الدعم (0)</button>
         </div>
@@ -9017,7 +9020,10 @@ body [class*=bg-gradient-]{background-image:none!important}body button:not(.leaf
         { label: tr("📍 منطقة مدينة نصر ومصر الجديدة (Zone 4 — 6 فروع)", "📍 Nasr City & Heliopolis Zone (6 Branches)"), filter: x => x.sectorGroup === "مدينة نصر ومصر الجديدة" },
         { label: tr("📍 منطقة التجمع والقاهرة الجديدة والمدن (Zone 5 — 8 فروع)", "📍 New Cairo, Tagamoa, Madinaty & Shorouk Zone (8 Branches)"), filter: x => x.sectorGroup === "القاهرة الجديدة والمدن" },
         { label: tr("📍 منطقة الساحل الشمالي والمنصورة (Zone 6 — 4 فروع)", "📍 North Coast & Mansoura Zone (4 Branches)"), filter: x => x.sectorGroup === "الساحل والمنصورة" }
-      ];
+      ,
+        { label: tr("🔧 ورش ومراكز صيانة ومغاسل (20 موقع)", "🔧 Workshops & Maintenance Centers (20)"), filter: x => x.sectorGroup === "ورش ومراكز صيانة" },
+        { label: tr("🏭 مصانع وموردين ومدابح (11 موقع)", "🏭 Factories, Suppliers & Slaughterhouses (11)"), filter: x => x.sectorGroup === "مصانع وموردين ومدابح" },
+        { label: tr("📌 أماكن أخرى وعملاء ومواقع إضافية (19 موقع)", "📌 Other Locations & Clients (19)"), filter: x => x.sectorGroup === "أماكن أخرى وعملاء" }];
 
       const htmlOpts = groups.map(g => {
         const items = LOCATIONS.filter(g.filter);
@@ -12212,7 +12218,10 @@ body [class*=bg-gradient-]{background-image:none!important}body button:not(.leaf
         "القاهرة الجديدة والمدن": "secBtn_newcairo",
         "الساحل والمنصورة": "secBtn_coast",
         "العين السخنة": "secBtn_sokhna",
-        "مواقع الدعم والورش": "secBtn_support"
+        "مواقع الدعم والورش": "secBtn_support",
+        "ورش ومراكز صيانة": "secBtn_workshops",
+        "مصانع وموردين ومدابح": "secBtn_factories",
+        "أماكن أخرى وعملاء": "secBtn_other"
       };
       const btn = document.getElementById(mapIds[sec]);
       if (btn) btn.className = "sec-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold bg-emerald-700 text-white shadow-sm";
