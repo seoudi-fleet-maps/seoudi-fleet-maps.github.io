@@ -1,0 +1,9 @@
+{
+  "name": "seoudi-fleet-maps-enterprise",
+  "version": "2026.12.04",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/enterprise.test.mjs"
+  }
+}

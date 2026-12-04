@@ -2524,6 +2524,7 @@ function drawLocalMap(map,english){
   border-bottom: 1px solid #d7e4dc !important;
 }
 .pro-toolbar-title { min-width: 170px; flex: 0 1 auto; }
+.pro-toolbar-rows.hidden-toolbar-actions { display: none !important; }
 .pro-toolbar-rows {
   display: flex !important;
   flex-direction: column !important;
@@ -2713,11 +2714,9 @@ function drawLocalMap(map,english){
             بطاقات الفروع
           </button>
           <button id="tabBtnAnalytics" onclick="switchMainTab('analytics')" class="px-2.5 sm:px-3.5 py-2 rounded-lg text-[11px] sm:text-xs font-extrabold transition text-center text-emerald-100 hover:bg-emerald-800/60">
-            تحليل بيانات الفروع كم/زمن/وقود
+            📊 تحليل المسارات وحاسبة التكلفة الذكية
           </button>
-          <button id="tabBtnFleetMaster" onclick="switchMainTab('fleetmaster')" class="px-2.5 sm:px-3.5 py-2 rounded-lg text-[11px] sm:text-xs font-extrabold transition text-center text-amber-300 hover:bg-emerald-800/60">
-            🚛 سجل سيارات الأسطول (268)
-          </button>
+          
           <button id="tabBtnLocator" onclick="switchMainTab('locator')" class="px-2.5 sm:px-3.5 py-2 rounded-lg text-[11px] sm:text-xs font-extrabold transition text-center text-emerald-100 hover:bg-emerald-800/60">
             📍 بحث إحداثيات وموقع
           </button>
@@ -3252,6 +3251,9 @@ function drawLocalMap(map,english){
             <button type="button" id="btnApiKeysManager" onclick="openApiKeysSettingsModal()" class="px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-300 border border-amber-400 font-extrabold text-[11px] flex items-center gap-1 shadow-sm" title="إدخال وحفظ مفاتيح Google Maps و Gemini بأمان على جهازك بدون كشفها على GitHub">
               <span>🔑 مفاتيح API</span>
             </button>
+            <button type="button" id="btnEnterpriseDiagnostics" onclick="if(typeof openEnterpriseDiagnosticsModal==='function')openEnterpriseDiagnosticsModal()" class="px-2.5 py-1.5 rounded-xl bg-emerald-950 hover:bg-emerald-900 text-emerald-200 border border-emerald-500 font-extrabold text-[11px] flex items-center gap-1 shadow-sm" title="مركز تشخيص ومراقبة النظام والـ API والكاش">
+              <span>🛠️ التشخيص</span>
+            </button>
             <button type="button" id="btnTopGuideSpeeds" onclick="openDynamicGuideModal('speeds')" class="px-2.5 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-950 border border-sky-400 font-extrabold text-[11px] flex items-center gap-1 shadow-sm" title="جدول سرعات طرق مصر القانونية وتنبيهات الرادار حسب نوع المركبة">
               <span id="lblTopGuideSpeeds">🚦 سرعات الطرق</span>
             </button>
@@ -3407,335 +3409,104 @@ function drawLocalMap(map,english){
       <div id="allInfographicCardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
     </div>
 
-    <!-- ==================== TAB 3: تحليل بيانات الفروع كم/زمن/وقود ==================== -->
+    <!-- ==================== TAB 3: ENTERPRISE ROUTE ANALYTICS & SMART DISTANCE/FUEL/COST CALCULATOR ==================== -->
     <div id="viewAnalytics" class="hidden space-y-4">
-
-      <!-- Rich Interactive Analytics Control Panel (6 Dropdowns + Fuel Price Input) -->
       <div class="bg-white border-2 border-emerald-200 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
           <div>
-            <h2 class="text-sm sm:text-base font-black text-emerald-900">📊 لوحة التحليلات التفاعلية الشاملة للأسطول والوقود والتمركز الذكي</h2>
-            <p class="text-xs text-slate-600">اختر من القوائم المنسدلة لتخصيص التحليل المالي والتشغيلي ومقارنة المخازن والمركبات والقطاعات لحظياً</p>
+            <h2 class="text-base sm:text-lg font-black text-emerald-950">📊 تحليل بيانات المسارات وحاسبة المسافات والوقود والتكلفة الذكية</h2>
+            <p class="text-xs text-slate-600 mt-0.5">احسب المسافة الفعلية، استهلاك اللترات، التكلفة المالية، الكارتات، وتكلفة الكيلومتر (CPK) لأي مسار بين 88 موقعاً أو بمسافة مخصصة عبر كل فئات أسطول سعودي.</p>
           </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button onclick="exportAnalyticsToCsv()" class="bg-emerald-700 hover:bg-emerald-600 text-white font-extrabold text-xs px-3.5 py-2 rounded-xl shadow-sm transition flex items-center gap-1.5">
-              <span>📥 تصدير جدول التحليلات (CSV / Excel)</span>
-            </button>
-          </div>
+          <button type="button" onclick="runSmartRouteCalculator(true)" class="bg-emerald-800 hover:bg-emerald-900 text-white font-black text-xs px-4 py-2 rounded-xl shadow-sm">
+            🔄 تحديث الحسابات الحية
+          </button>
         </div>
 
-        <!-- 6 Interactive Filter Dropdowns for Deep Fleet Analysis -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
+        <!-- Smart Calculator Inputs -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5 bg-emerald-50/70 border border-emerald-200 rounded-xl p-3">
           <div>
-            <label class="block text-[11px] font-extrabold text-emerald-950 mb-1">1. مخزن الانطلاق للتحليل:</label>
-            <select id="anHubSelect" onchange="runComprehensiveAnalytics()" class="w-full h-10 bg-emerald-50 border border-emerald-300 rounded-xl px-2.5 text-xs font-bold text-emerald-950">
-              <option value="current">المخزن الحالي المختار بالأعلى</option>
-              <option value="WH_OCT">أ- مخزن أكتوبر الرئيسي</option>
-              <option value="WH_KUW">ب- ثلاجة الكويتية</option>
-              <option value="WH_SAL">ج- مخزن السلام الجديد</option>
-              <option value="SMART_BEST">🌟 التوزيع الذكي (أقرب مخزن لكل فرع)</option>
-            </select>
-          </div>
-
-          <div>
-            <label class="block text-[11px] font-extrabold text-emerald-950 mb-1">2. تصفية القطاع الجغرافي:</label>
-            <select id="anSectorSelect" onchange="runComprehensiveAnalytics()" class="w-full h-10 bg-slate-50 border border-slate-300 rounded-xl px-2.5 text-xs font-bold text-slate-900">
-              <option value="all">كل المواقع (37 موقع)</option>
-              <option value="urban_only">مناطق القاهرة الكبرى والجيزة فقط (بدون الساحل والمنصورة)</option>
-              <option value="المخازن والدارك ستور">المخازن والدارك ستور والإدارة (9)</option>
-              <option value="أكتوبر وزايد">منطقة أكتوبر والشيخ زايد (4)</option>
-              <option value="المهندسين والدقي والزمالك">منطقة الجيزة والمهندسين والدقي (4)</option>
-              <option value="المعادي">منطقة المعادي (2)</option>
-              <option value="مدينة نصر ومصر الجديدة">منطقة مدينة نصر ومصر الجديدة (6)</option>
-              <option value="القاهرة الجديدة والمدن">منطقة التجمع والقاهرة الجديدة والمدن (8)</option>
-              <option value="الساحل والمنصورة">منطقة الساحل والمنصورة (4)</option>
-            </select>
-          </div>
-
-          <div>
-            <label class="block text-[11px] font-extrabold text-emerald-950 mb-1">3. فئة مركبة الأسطول:</label>
-            <select id="anVehicleSelect" onchange="runComprehensiveAnalytics()" class="w-full h-10 bg-slate-50 border border-slate-300 rounded-xl px-2.5 text-xs font-bold text-slate-900">
-              <option value="jumbo_7000" selected="">جامبو 7000 (18 لتر/100كم)</option>
-              <option value="jumbo_8000">جامبو 8000 (20 لتر/100كم)</option>
-              <option value="madbah_truck">عربية مدبح لحوم (19 لتر/100كم)</option>
-              <option value="dabbaba_fridge">دبابة تبريد وتجميد (14.5 لتر/100كم)</option>
-              <option value="dabbaba_icecream">دبابة آيس كريم -22°C (15.5 لتر/100كم)</option>
-              <option value="pickup">بيك أب نقل (13 لتر/100كم)</option>
-              <option value="suzuki_van">سوزوكي فان (9.5 لتر/100كم)</option>
-              <option value="super_carry">سوزوكي سوبر كاري (8.8 لتر/100كم)</option>
-            </select>
-          </div>
-
-          <div>
-            <label class="block text-[11px] font-extrabold text-emerald-950 mb-1">4. مؤشر الرسم البياني الأول:</label>
-            <select id="anChartMetricSelect" onchange="runComprehensiveAnalytics()" class="w-full h-10 bg-emerald-50 border border-emerald-300 rounded-xl px-2.5 text-xs font-bold text-emerald-950">
-              <option value="dist_alts" selected="">المسافات: الأساسي vs البديل 1 vs البديل 2 (كم)</option>
-              <option value="time_comp">الأزمنة: طبيعي vs ذروة vs شامل التنزيل (دقيقة)</option>
-              <option value="fuel_comp">الوقود: المركبة المختارة vs جامبو vs سوزوكي (لتر)</option>
-              <option value="hubs_comp">مقارنة المسافة من المخازن الثلاثة (كم ذهاب)</option>
-              <option value="cost_egp">التكلفة المالية للوقود بالجنيه (ج.م)</option>
-            </select>
-          </div>
-
-          <div>
-            <label class="block text-[11px] font-extrabold text-emerald-950 mb-1">5. ترتيب وتصنيف الفروع:</label>
-            <select id="anSortSelect" onchange="runComprehensiveAnalytics()" class="w-full h-10 bg-slate-50 border border-slate-300 rounded-xl px-2.5 text-xs font-bold text-slate-900">
-              <option value="dist_asc">من الأقرب للأبعد (كم)</option>
-              <option value="dist_desc">من الأبعد للأقرب (كم)</option>
-              <option value="fuel_desc">الأعلى استهلاكاً للوقود (لتر)</option>
-              <option value="peak_desc">الأطول زمناً في الذروة (دقيقة)</option>
-              <option value="saving_desc">الأعلى توفيراً عند النقل لأقرب مخزن</option>
-            </select>
-          </div>
-
-          <div>
-            <label class="block text-[11px] font-extrabold text-emerald-950 mb-1">6. دورية التشغيل والميزانية:</label>
-            <select id="anFreqSelect" onchange="runComprehensiveAnalytics()" class="w-full h-10 bg-slate-50 border border-slate-300 rounded-xl px-2.5 text-xs font-bold text-slate-900">
-              <option value="1" selected="">رحلة واحدة (دورة ذهاب وعودة)</option>
-              <option value="2">تشغيل يومي مكثف (رحلتين / يوم)</option>
-              <option value="7">تشغيل أسبوعي (7 أيام)</option>
-              <option value="30">تشغيل شهري كامل (30 يوم — OPEX)</option>
-            </select>
-          </div>
-        </div>
-
-        <!-- Data Analyst Interactive Chart Mode & Metric Controls -->
-        <div class="flex flex-wrap items-center justify-between gap-2 bg-emerald-50/60 border border-emerald-200 rounded-xl p-2.5">
-          <div class="flex flex-wrap items-center gap-1.5">
-            <span class="text-xs font-black text-emerald-950">📊 عرض المحلل البياني (Data Analyst):</span>
-            <button type="button" onclick="setAnalyticsQuickPreset('dist_alts')" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-white border border-emerald-300 text-emerald-900 hover:bg-emerald-100">📏 مقارنة المسافات</button>
-            <button type="button" onclick="setAnalyticsQuickPreset('time_comp')" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-white border border-emerald-300 text-emerald-900 hover:bg-emerald-100">⏱️ الأزمنة والذروة</button>
-            <button type="button" onclick="setAnalyticsQuickPreset('fuel_comp')" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-white border border-emerald-300 text-emerald-900 hover:bg-emerald-100">⛽ استهلاك الوقود</button>
-            <button type="button" onclick="setAnalyticsQuickPreset('hubs_comp')" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-white border border-emerald-300 text-emerald-900 hover:bg-emerald-100">🏭 مقارنة المخازن الثلاثة</button>
-            <button type="button" onclick="setAnalyticsQuickPreset('cost_egp')" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-white border border-emerald-300 text-emerald-900 hover:bg-emerald-100">💰 التكلفة بالجنيه</button>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <span class="text-[11px] font-bold text-slate-600">نوع الرسم:</span>
-            <select id="anChartStyleSelect" onchange="runComprehensiveAnalytics()" class="h-8 bg-white border border-emerald-300 rounded-lg px-2 text-xs font-bold text-emerald-950">
-              <option value="bar">أعمدة رأسية (Bar)</option>
-              <option value="horizontal">أعمدة أفقية (Horizontal)</option>
-              <option value="line">منحنى مقارن (Line)</option>
-              <option value="doughnut">توزيع دائري حسب المنطقة (Circle/Doughnut)</option>
-            </select>
-          </div>
-        </div>
-        <!-- Executive Summary KPI Cards (8 Side-by-Side Clear Cards) -->
-        <div id="analyticsExecutiveKpis" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 pt-2">
-          <!-- Populated dynamically by JS -->
-        </div>
-      </div>
-
-      <!-- Interactive Trip & Fuel Simulator (Direct Route Calculator) -->
-      <div class="bg-white border border-emerald-200 rounded-2xl p-4 sm:p-5 shadow-sm">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <h2 class="text-sm sm:text-base font-black text-emerald-900">🧮 حاسبة ومحاكي الرحلات المباشر (كم / زمن / وقت التنزيل في الفرع / وقود وتكلفة)</h2>
-          <span id="simActiveHubBadge" class="text-xs bg-emerald-50 text-emerald-800 border border-emerald-200 px-2.5 py-0.5 rounded-lg font-bold"></span>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
-          <div>
-            <label class="block text-xs text-slate-700 font-bold mb-1">من (نقطة الانطلاق):</label>
-            <select id="simOriginSelect" onchange="updateSimulator()" class="w-full h-10 bg-slate-50 border border-slate-300 rounded-xl px-3 text-xs text-slate-900 font-bold"></select>
+            <label class="block text-[11px] font-black text-emerald-950 mb-1">📍 من (نقطة الانطلاق):</label>
+            <select id="scOrigSelect" onchange="runSmartRouteCalculator(false)" class="w-full h-10 bg-white border border-emerald-400 rounded-xl px-2 text-xs font-extrabold"></select>
           </div>
           <div>
-            <label class="block text-xs text-slate-700 font-bold mb-1">إلى (نقطة الوصول):</label>
-            <select id="simBranchSelect" onchange="updateSimulator()" class="w-full h-10 bg-slate-50 border border-slate-300 rounded-xl px-3 text-xs text-slate-900 font-bold"></select>
+            <label class="block text-[11px] font-black text-emerald-950 mb-1">🏁 إلى (الوجهة):</label>
+            <select id="scDestSelect" onchange="runSmartRouteCalculator(false)" class="w-full h-10 bg-white border border-emerald-400 rounded-xl px-2 text-xs font-extrabold"></select>
           </div>
           <div>
-            <label class="block text-xs text-slate-700 font-bold mb-1">مركبة الأسطول:</label>
-            <select id="simVehicleSelect" onchange="updateSimulator()" class="w-full h-10 bg-slate-50 border border-slate-300 rounded-xl px-3 text-xs text-slate-900 font-bold">
-              <option value="jumbo_7000">جامبو 7000 (100 كم/س — 18 لتر/100كم)</option>
-              <option value="jumbo_8000">جامبو 8000 (90 كم/س — 20 لتر/100كم)</option>
-              <option value="madbah_truck">عربية مدبح لحوم (90 كم/س — 19 لتر/100كم)</option>
-              <option value="dabbaba_fridge">دبابة تبريد وتجميد (100 كم/س — 14.5 لتر/100كم)</option>
-              <option value="dabbaba_icecream">دبابة آيس كريم (95 كم/س — 15.5 لتر/100كم)</option>
-              <option value="pickup">بيك أب نقل (100 كم/س — 13 لتر/100كم)</option>
-              <option value="suzuki_van">سوزوكي فان (85 كم/س — 9.5 لتر/100كم)</option>
-              <option value="super_carry">سوزوكي سوبر كاري (85 كم/س — 8.8 لتر/100كم)</option>
+            <label class="block text-[11px] font-black text-emerald-950 mb-1">🚛 فئة المركبة:</label>
+            <select id="scVehSelect" onchange="runSmartRouteCalculator(false)" class="w-full h-10 bg-white border border-emerald-400 rounded-xl px-2 text-xs font-extrabold">
+              <option value="jumbo_7000">جامبو 7000 (سولار · 18 ل/100كم)</option>
+              <option value="jumbo_8000">جامبو 8000 (سولار · 19.5 ل/100كم)</option>
+              <option value="suzuki_van">سوزوكي فان (بنزين 92 · 9.5 ل/100كم)</option>
+              <option value="super_carry">سوبر كاري (بنزين 92 · 8.8 ل/100كم)</option>
+              <option value="passenger_car">ملاكي (بنزين 95 · 8.5 ل/100كم)</option>
             </select>
           </div>
           <div>
-            <label class="block text-xs text-slate-700 font-bold mb-1">المسار المختار:</label>
-            <select id="simModeSelect" onchange="updateSimulator()" class="w-full h-10 bg-slate-50 border border-slate-300 rounded-xl px-3 text-xs text-slate-900 font-bold">
-              <option value="primary">1. الخط الأساسي المرجعي</option>
-              <option value="alt1">2. الخط البديل الأول</option>
-              <option value="alt2">3. البديل الآخر (الثالث)</option>
+            <label class="block text-[11px] font-black text-emerald-950 mb-1">🔄 اتجاه الرحلة:</label>
+            <select id="scRoundSelect" onchange="runSmartRouteCalculator(false)" class="w-full h-10 bg-white border border-emerald-400 rounded-xl px-2 text-xs font-extrabold">
+              <option value="round">ذهاب وعودة (×2)</option>
+              <option value="oneway">اتجاه واحد فقط</option>
             </select>
           </div>
           <div>
-            <label class="block text-xs text-slate-700 font-bold mb-1">عدد الرحلات:</label>
-            <input id="simTripsCount" type="number" min="1" max="60" value="1" oninput="updateSimulator()" class="w-full h-10 bg-slate-50 border border-slate-300 rounded-xl px-3 text-xs text-slate-900 font-bold">
+            <label class="block text-[11px] font-black text-emerald-950 mb-1">⛽ سعر اللتر (جنيه):</label>
+            <input id="scFuelPriceInput" type="number" step="0.25" value="20.5" oninput="runSmartRouteCalculator(false)" class="w-full h-10 bg-white border border-emerald-400 rounded-xl px-2.5 text-xs font-black">
           </div>
           <div>
-            <label class="block text-xs text-slate-700 font-bold mb-1">سعر اللتر (ج.م):</label>
-            <input id="simFuelPriceInput" type="number" min="1" max="50" step="0.5" value="13.5" oninput="updateSimulator(); runComprehensiveAnalytics();" class="w-full h-10 bg-slate-50 border border-slate-300 rounded-xl px-3 text-xs text-slate-900 font-bold">
-          </div>
-        </div>
-        <div id="simOutputBoxes" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 mt-4"></div>
-      </div>
-
-      <!-- Row 1 of Charts: Dynamic Branch Metric Chart + Sector Totals Chart -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
-          <h3 id="chart1DynamicTitle" class="text-xs sm:text-sm font-extrabold text-emerald-900 mb-2">مقارنة المسافات (الأساسي vs البديل 1 vs البديل 2) بالكيلومتر</h3>
-          <div class="relative h-72">
-            <canvas id="chartDistances"></canvas>
-          </div>
-        </div>
-        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
-          <h3 class="text-xs sm:text-sm font-extrabold text-emerald-900 mb-2">إجمالي الكيلومترات (ذهاب وعودة) والوقود حسب القطاع</h3>
-          <div class="relative h-72">
-            <canvas id="chartSectors"></canvas>
-          </div>
-        </div>
-      </div>
-
-      <!-- Row 2 of Charts: Smart Multi-Hub Allocation Chart + Fleet Vehicle Fuel & Speed Comparison -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
-          <h3 class="text-xs sm:text-sm font-extrabold text-emerald-900 mb-2">🏭 التوزيع الذكي للفروع على المخازن الثلاثة (أكتوبر vs الكويتية vs السلام) لتوفير الوقود</h3>
-          <div class="relative h-72">
-            <canvas id="chartHubAllocation"></canvas>
-          </div>
-        </div>
-        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
-          <h3 class="text-xs sm:text-sm font-extrabold text-emerald-900 mb-2">🚛 مقارنة استهلاك الوقود للدورة عبر مركبات الأسطول الـ 8 (للفروع المفلترة)</h3>
-          <div class="relative h-72">
-            <canvas id="chartFleetVehicles"></canvas>
-          </div>
-        </div>
-      </div>
-
-      <!-- Complete Master Table -->
-      <div class="bg-white border border-slate-200 rounded-2xl p-4 overflow-x-auto shadow-sm">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <h3 id="analyticsTableTitle" class="text-xs sm:text-sm font-extrabold text-emerald-900">جدول تحليل بيانات الفروع (كم / زمن / وقت التنزيل / وقود مفصل / الرادارات وأقرب مخزن)</h3>
-          <span class="text-[11px] text-slate-500">انقر على أي فرع لعرضه على الخريطة أو اضغط على زر أمر الشغل لطباعته للسائق</span>
-        </div>
-        <table class="w-full text-right text-xs border-collapse min-w-[1150px]">
-          <thead>
-            <tr class="bg-emerald-800 text-white">
-              <th class="p-2.5 rounded-tr-lg">الكود</th>
-              <th class="p-2.5">الفرع / الموقع</th>
-              <th class="p-2.5">مخزن الانطلاق (والأقرب)</th>
-              <th class="p-2.5">1. الأساسي (وسرعة الطريق)</th>
-              <th class="p-2.5">2. البديل 1</th>
-              <th class="p-2.5">3. البديل 2</th>
-              <th class="p-2.5">المسافة (ذهاب / ذ-ع)</th>
-              <th class="p-2.5">وقت الرحلة (طبيعي / ذروة)</th>
-              <th class="p-2.5">الوقود المفصل (لتر)</th>
-              <th class="p-2.5">الرادارات والموازين</th>
-              <th class="p-2.5 rounded-tl-lg">أمر الشغل</th>
-            </tr>
-          </thead>
-          <tbody id="analyticsTableBody" class="divide-y divide-slate-200"></tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- ==================== TAB 4: سجل سيارات الأسطول (Fleet Master Data Directory) ==================== -->
-    <div id="viewFleetMaster" class="hidden space-y-4">
-      <div class="bg-white border-2 border-emerald-200 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
-          <div>
-            <div class="flex items-center gap-2">
-              <span class="bg-emerald-800 text-white text-xs font-black px-2.5 py-0.5 rounded-lg">Seoudi Fleet Master Data</span>
-              <h2 class="text-sm sm:text-base font-black text-emerald-950">قاعدة بيانات سيارات أسطول سعودي سوبر ماركت — شركة يونايتد جروسرز</h2>
-            </div>
-            <p class="text-xs text-slate-600 mt-0.5">اختر أي سيارة من الجدول أدناه لتوجيهها على الخريطة أو إصدار أمر شغل رسمي لها بكامل بياناتها (اللوحة، الوصف، الفرع، الإدارة، التبريد، البوابة الهيدروليك، ومعدل الوقود)</p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button onclick="document.getElementById('fleetCsvUploadInput').click()" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs px-3.5 py-2 rounded-xl shadow-sm transition flex items-center gap-1.5">
-              <span>📂 رفع ملف تحديث Fleet Master Data (CSV)</span>
-            </button>
-            <a href="https://maps.app.goo.gl/JGo4zsR8nQfKLMb88" target="_blank" rel="noopener" class="bg-emerald-700 hover:bg-emerald-600 text-white font-extrabold text-xs px-3.5 py-2 rounded-xl shadow-sm transition">
-              قائمة المواقع
-            </a>
+            <label class="block text-[11px] font-black text-emerald-950 mb-1">🎟️ كارتات / رسوم طريق (ج):</label>
+            <input id="scTollsInput" type="number" step="5" value="0" oninput="runSmartRouteCalculator(false)" class="w-full h-10 bg-white border border-emerald-400 rounded-xl px-2.5 text-xs font-black">
           </div>
         </div>
 
-        <!-- Fleet Master Directory Filters -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
-          <div>
-            <label class="block text-[11px] font-extrabold text-emerald-950 mb-1">الإدارة (Department):</label>
-            <select id="fmTabDeptSelect" onchange="renderFleetMasterDirectory()" class="w-full h-10 bg-slate-50 border border-slate-300 rounded-xl px-2.5 text-xs font-bold text-slate-900">
-              <option value="all">كل الإدارات (268 مركبة)</option>
-              <option value="DC">DC (المخازن والإمداد)</option>
-              <option value="E-Commerce">E-Commerce (الدارك ستور والتوصيل)</option>
-              <option value="HORECA">HORECA (قطاع الهوريكا)</option>
-              <option value="Modern Trade">Modern Trade (التجارة الحديثة)</option>
-              <option value="Operations">Operations (العمليات والفروع)</option>
-              <option value="Engineering">Engineering (الإدارة الهندسية)</option>
-              <option value="Fleet">Fleet (إدارة الأسطول)</option>
-              <option value="Procurement">Procurement (المشتريات)</option>
-              <option value="PC">PC (السيارات الإدارية)</option>
-            </select>
-          </div>
+        <!-- Smart KPI Results -->
+        <div id="scKpiResults" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5"></div>
 
-          <div>
-            <label class="block text-[11px] font-extrabold text-emerald-950 mb-1">تصنيف المركبة (Vehicle Type):</label>
-            <select id="fmTabTypeSelect" onchange="renderFleetMasterDirectory()" class="w-full h-10 bg-slate-50 border border-slate-300 rounded-xl px-2.5 text-xs font-bold text-slate-900">
-              <option value="all">الكل (نقل + فان + ملاكي)</option>
-              <option value="نقل">نقل ثقيل ومتوسط (جامبو / دبابة / نصف نقل)</option>
-              <option value="فان">فان وتوصيل (سوزوكي فان / سوبر كاري / بيك أب)</option>
-              <option value="ملاكي">سيارات إدارية وملاكي</option>
-            </select>
-          </div>
-
-          <div>
-            <label class="block text-[11px] font-extrabold text-emerald-950 mb-1">نوع الوقود والمصدر:</label>
-            <select id="fmTabFuelSelect" onchange="renderFleetMasterDirectory()" class="w-full h-10 bg-slate-50 border border-slate-300 rounded-xl px-2.5 text-xs font-bold text-slate-900">
-              <option value="all">كل أنواع الوقود</option>
-              <option value="Diesel">سولار (Diesel — النقل والجامبو والدبابة)</option>
-              <option value="92">بنزين 92 (الفان والسوبر كاري)</option>
-              <option value="95">بنزين 95</option>
-              <option value="Electric">كهرباء (Electric)</option>
-            </select>
-          </div>
-
-          <div>
-            <label class="block text-[11px] font-extrabold text-emerald-950 mb-1">حالة الـ GPS والتبريد:</label>
-            <select id="fmTabGpsSelect" onchange="renderFleetMasterDirectory()" class="w-full h-10 bg-slate-50 border border-slate-300 rounded-xl px-2.5 text-xs font-bold text-slate-900">
-              <option value="all">كل المركبات</option>
-              <option value="gps_yes">مفعل بها جهاز GPS فقط</option>
-              <option value="cooling_yes">مجهزة بوحدة تبريد / تجميد / مدبح</option>
-              <option value="taillift_yes">مجهزة ببوابة هيدروليك (Tail Lift)</option>
-            </select>
-          </div>
-
-          <div>
-            <label class="block text-[11px] font-extrabold text-emerald-950 mb-1">بحث سريع باللوحة أو الفرع:</label>
-            <input id="fmTabSearchInput" type="text" oninput="renderFleetMasterDirectory()" placeholder="ابحث برقم اللوحة أو الوصف أو الفرع..." class="w-full h-10 bg-slate-50 border border-slate-300 rounded-xl px-2.5 text-xs font-bold text-slate-900">
-          </div>
-        </div>
-
-        <!-- Fleet Master Summary KPIs -->
-        <div id="fmSummaryKpis" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
-
-        <!-- Fleet Master Vehicles Table -->
-        <div class="overflow-x-auto">
-          <table class="w-full text-right text-xs border-collapse min-w-[1050px]">
-            <thead>
-              <tr class="bg-emerald-800 text-white">
-                <th class="p-2.5 rounded-tr-lg">#</th>
-                <th class="p-2.5">رقم اللوحة</th>
-                <th class="p-2.5">الوصف الكامل (عربي / EN)</th>
-                <th class="p-2.5">الماركة والموديل</th>
-                <th class="p-2.5">الإدارة (Department)</th>
-                <th class="p-2.5">الفرع المسند (Branch)</th>
-
-                <th class="p-2.5">التبريد / البوابة / الصندوق</th>
-                <th class="p-2.5">الوقود ومعدل الاستهلاك (كم/لتر)</th>
-                <th class="p-2.5 rounded-tl-lg">إجراءات التشغيل وأمر الشغل</th>
+        <!-- All-Vehicle Comparison Table for Selected Route -->
+        <div class="overflow-x-auto border border-slate-200 rounded-xl shadow-sm">
+          <table class="w-full text-right border-collapse text-xs">
+            <thead class="bg-emerald-900 text-white">
+              <tr>
+                <th class="py-2.5 px-3">فئة المركبة</th>
+                <th class="py-2.5 px-3 text-center">المسافة الكلية (كم)</th>
+                <th class="py-2.5 px-3 text-center">الزمن المتوقع</th>
+                <th class="py-2.5 px-3 text-center">معدل الاستهلاك</th>
+                <th class="py-2.5 px-3 text-center">الوقود المقدر (لتر)</th>
+                <th class="py-2.5 px-3 text-center">تكلفة الوقود + الكارتات</th>
+                <th class="py-2.5 px-3 text-center">تكلفة الكيلومتر (CPK)</th>
               </tr>
             </thead>
-            <tbody id="fmTableBody" class="divide-y divide-slate-200"></tbody>
+            <tbody id="scComparisonBody" class="divide-y divide-slate-200 bg-white"></tbody>
           </table>
+        </div>
+
+        <!-- Hub-to-All-Branches Distance & Cost Matrix -->
+        <div class="space-y-2 pt-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-black text-emerald-950">🏭 مصفوفة تحليل المسافات والتكاليف من نقطة الانطلاق إلى كافة الفروع والمواقع (88 موقع)</h3>
+            <input id="scMatrixSearch" type="text" oninput="runSmartRouteCalculator(false)" placeholder="🔎 فلتر باسم الفرع أو المنطقة..." class="h-9 bg-slate-50 border border-slate-300 rounded-xl px-3 text-xs font-bold w-64">
+          </div>
+          <div class="overflow-x-auto border border-slate-200 rounded-xl shadow-sm" style="max-height:420px;overflow-y:auto;">
+            <table class="w-full text-right border-collapse text-xs">
+              <thead class="sticky top-0 bg-slate-900 text-white">
+                <tr>
+                  <th class="py-2 px-2 text-center">#</th>
+                  <th class="py-2 px-3">الكود والموقع</th>
+                  <th class="py-2 px-3">الفئة / المنطقة</th>
+                  <th class="py-2 px-3 text-center">ذهاب (كم)</th>
+                  <th class="py-2 px-3 text-center">إجمالي الرحلة (كم)</th>
+                  <th class="py-2 px-3 text-center">الوقود (لتر)</th>
+                  <th class="py-2 px-3 text-center">الإجمالي (جنيه)</th>
+                </tr>
+              </thead>
+              <tbody id="scMatrixBody" class="divide-y divide-slate-200 bg-white"></tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>
 
-
-    <!-- ==================== TAB 5: بحث إحداثيات وموقع ذكي (SMART LOCATOR & AI FINDER) ==================== -->
+<!-- ==================== TAB 5: بحث إحداثيات وموقع ذكي (SMART LOCATOR & AI FINDER) ==================== -->
     <div id="viewLocator" class="hidden space-y-4">
       <div class="bg-white border border-emerald-200 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
@@ -4092,8 +3863,11 @@ function drawLocalMap(map,english){
             <button type="button" onclick="document.getElementById('trkExcelUploadInput').click()" class="bg-emerald-800 hover:bg-emerald-900 text-white font-black text-xs px-4 py-2.5 rounded-xl shadow-sm transition">
               📂 رفع شيت Excel / CSV جديد
             </button>
-            <button type="button" onclick="exportTrackingInfographic()" class="bg-gradient-to-l from-amber-500 to-yellow-400 hover:from-amber-600 hover:to-yellow-500 text-slate-950 font-black text-xs px-4 py-2.5 rounded-xl shadow-md transition">
-              🎨 تصدير إنفوجرافيك (AI)
+            <button type="button" onclick="exportTrackingInfographic('summary')" class="bg-gradient-to-l from-emerald-800 to-teal-700 hover:from-emerald-900 hover:to-teal-800 text-white font-black text-xs px-3.5 py-2.5 rounded-xl shadow-md transition">
+              📊 إنفوجرافيك ملخص (إدارة عليا)
+            </button>
+            <button type="button" onclick="exportTrackingInfographic('detailed')" class="bg-gradient-to-l from-amber-500 to-yellow-400 hover:from-amber-600 hover:to-yellow-500 text-slate-950 font-black text-xs px-3.5 py-2.5 rounded-xl shadow-md transition">
+              📋 إنفوجرافيك إجمالي (مفصل بالفئات)
             </button>
             <button type="button" onclick="exportTrackingReportCsv('both')" class="bg-sky-700 hover:bg-sky-800 text-white font-black text-xs px-3.5 py-2.5 rounded-xl shadow-sm transition">
               📊 تصدير التقريرين معاً
@@ -4162,9 +3936,9 @@ function drawLocalMap(map,english){
         <!-- Interactive Live Map for Tracked Vehicles -->
         <div id="trkMapWrap" class="rounded-2xl overflow-hidden border-2 border-emerald-300 shadow-sm relative" style="height:380px;">
           <div style="position:absolute;top:10px;left:10px;z-index:1150;display:flex;gap:5px;flex-wrap:wrap;">
-            <button type="button" onclick="setTrackingMapBase('gmaps')" class="px-2.5 py-1 rounded-lg bg-white/95 border border-emerald-500 text-emerald-950 font-black text-[11px] shadow">🗺️ Google Maps عربي</button>
+            <button type="button" onclick="setTrackingMapBase('gmaps')" class="px-2.5 py-1 rounded-lg bg-white/95 border border-emerald-500 text-emerald-950 font-black text-[11px] shadow">🗺️ شوارع (ArcGIS)</button>
             <button type="button" onclick="setTrackingMapBase('sat')" class="px-2.5 py-1 rounded-lg bg-white/95 border border-slate-300 text-slate-800 font-black text-[11px] shadow">🛰️ قمر صناعي</button>
-            <button type="button" onclick="setTrackingMapBase('arcgis')" class="px-2.5 py-1 rounded-lg bg-white/95 border border-slate-300 text-slate-800 font-black text-[11px] shadow">🧭 ArcGIS</button>
+            <button type="button" onclick="setTrackingMapBase('arcgis')" class="px-2.5 py-1 rounded-lg bg-white/95 border border-slate-300 text-slate-800 font-black text-[11px] shadow">🧭 CARTO</button>
           </div>
           <div id="trackingReportMap" style="width:100%;height:100%;"></div>
         </div>
@@ -5949,7 +5723,7 @@ function drawLocalMap(map,english){
       setTxt("hdrMainTitle", "Fleet Maps - خطوط السير من المخازن للفروع", "Fleet Maps - Warehouses to Branches Routing System");
       setTxt("tabBtnMap", "خطوط سير الفروع", "Branch Routes");
       setTxt("tabBtnCards", "بطاقات الفروع", "Branch Cards");
-      setTxt("tabBtnAnalytics", "تحليل بيانات الفروع كم/زمن/وقود", "Branch Analytics (km/time/fuel)");
+      setTxt("tabBtnAnalytics", "📊 تحليل المسارات وحاسبة التكلفة الذكية", "Branch Analytics (km/time/fuel)");
       setTxt("tabBtnFleetMaster", `🚛 سجل سيارات الأسطول (${FLEET_MASTER_VEHICLES.length})`, `🚛 Fleet Master Data (${FLEET_MASTER_VEHICLES.length})`);
       setTxt("lblMainHub", "🏭 نقطة التمركز الرئيسية (المخزن):", "🏭 Primary Origin Hub (Warehouse):");
       setTxt("lblVehFilter", "🚛 نوع مركبة الأسطول (فلتر المسارات والسرعة والوقود):", "🚛 Fleet Vehicle Category (Route, Speed & Fuel Filter):");
@@ -6339,6 +6113,7 @@ function drawLocalMap(map,english){
 
     // ==================== TAB 4: FLEET MASTER DATA DIRECTORY RENDERER ====================
     function renderFleetMasterDirectory() {
+      if (!document.getElementById("fmTabDeptSelect") && !document.getElementById("fmTabBody")) return;
       const deptVal = document.getElementById("fmTabDeptSelect")?.value || "all";
       const typeVal = document.getElementById("fmTabTypeSelect")?.value || "all";
       const fuelVal = document.getElementById("fmTabFuelSelect")?.value || "all";
@@ -6739,7 +6514,12 @@ function getAvoidanceWaypointsForLeg(orig, dest, mode) {
       // البديل القانوني الوحيد المسموح للنقل الثقيل 24 ساعة هو الدائري الأوسطي!
       const midWps = getHeavyTruckMiddleRingWaypoints(zA, zB);
       if (midWps.length) return midWps;
-      // للرحلات القصيرة داخل شرق/غرب القاهرة في النقل الثقيل: تجنب وسط البلد تماماً
+      if ((zA === 'OCT_IND' || zA === 'OCT_WAHAT') && zB === 'ZAYED') {
+        return noAxes ? [{ lat: 29.9615, lng: 30.9225 }, { lat: 30.0045, lng: 30.9495 }] : [{ lat: 29.9720, lng: 31.0150 }];
+      }
+      if (zA === 'ZAYED' && (zB === 'OCT_IND' || zB === 'OCT_WAHAT')) {
+        return noAxes ? [{ lat: 30.0045, lng: 30.9495 }, { lat: 29.9615, lng: 30.9225 }] : [{ lat: 29.9720, lng: 31.0150 }];
+      }
       if (zA === 'SALAM_SHOROUK' || zB === 'SALAM_SHOROUK') return [{ lat: 30.1325, lng: 31.5865 }];
       return [];
     }
@@ -6801,6 +6581,13 @@ function getAvoidanceWaypointsForLeg(orig, dest, mode) {
         : [{ lat: 30.0365, lng: 31.1865 }, { lat: 30.0685, lng: 31.3315 }];
       if (b === 'SALAM_SHOROUK') wps.push({ lat: 30.1195, lng: 31.3415 });
       return wps;
+    }
+    if ((a === 'OCT_IND' || a === 'OCT_WAHAT') && b === 'ZAYED') {
+      if (noAxes || noRing || noCk) {
+        // شوارع أكتوبر الداخلية (المحور المركزي -> جمال عبد الناصر -> الحي المتميز) بعيداً عن محور 26 يوليو والدائري
+        return [{ lat: 29.9615, lng: 30.9225 }, { lat: 30.0045, lng: 30.9495 }, { lat: 30.0220, lng: 30.9745 }];
+      }
+      return [{ lat: 29.9720, lng: 31.0150 }]; // طريق الواحات -> وصلة دهشور (28.3 كم)
     }
     if (isWest(a) && (b === 'GIZA_MOHANDESSIN' || b === 'CENTRAL')) {
       return (noAxes || noCk)
@@ -7275,9 +7062,7 @@ function buildCorridorPolyline(orig, dest, roadName, fallbackPts, altIdx) {
         const osrmAltFlag = osrmWps.length ? 'alternatives=false' : 'alternatives=3';
         const osrmUrl = `https://router.project-osrm.org/route/v1/driving/${osrmCoordChain}?${osrmAltFlag}&overview=full&geometries=geojson&steps=true${avoidExcludeParam}`;
         let resp = await fetch(osrmUrl);
-        if (!resp.ok && avoidExcludeParam) {
-          resp = await fetch(`https://router.project-osrm.org/route/v1/driving/${osrmCoordChain}?${osrmAltFlag}&overview=full&geometries=geojson&steps=true`);
-        }
+        // [Enterprise Audit Fix] Never silently drop exclude=motorway when a hard avoidance constraint is active
         if (!resp.ok) throw new Error("OSRM HTTP " + resp.status);
         const data = await resp.json();
         if (data && data.code === "Ok" && Array.isArray(data.routes) && data.routes.length > 0) {
@@ -7627,7 +7412,7 @@ function computeRoutePair(originId, destId, vehMode, customVehId) {
   for (let i = 1; i <= 3; i++) {
     const o = options[i - 1];
     const liveRtRaw = liveRoutesSorted ? liveRoutesSorted[i - 1] : null;
-    const liveRt = liveRtRaw || null;
+    const liveRt = (currentRoadAvoidMode === 'none' || !liveRtRaw || !liveRtRaw.roadSummary || isRoadAllowedByAvoidMode(liveRtRaw.roadSummary, currentRoadAvoidMode)) ? (liveRtRaw || null) : null;
     if (liveRt) {
       if (liveRt.km > 0 && (!google || gmapsAppsScriptBridgeUrl || isGoogleLiveSource)) o.km = liveRt.km;
       if (liveRt.min > 0) o.min = Math.max(4, Math.round(liveRt.min * vehTimeFactor));
@@ -10379,7 +10164,10 @@ body [class*=bg-gradient-]{background-image:none!important}body button:not(.leaf
         { key: "المعادي", color: "#d97706", titleAr: "منطقة المعادي", titleEn: "Maadi Zone" },
         { key: "مدينة نصر ومصر الجديدة", color: "#dc2626", titleAr: "منطقة مدينة نصر ومصر الجديدة", titleEn: "Nasr City & Heliopolis Zone" },
         { key: "القاهرة الجديدة والمدن", color: "#0d9488", titleAr: "منطقة التجمع والقاهرة الجديدة والمدن", titleEn: "New Cairo & Tagamoa Zone" },
-        { key: "الساحل والمنصورة", color: "#2563eb", titleAr: "منطقة الساحل والمنصورة", titleEn: "North Coast & Mansoura Zone" }
+        { key: "الساحل والمنصورة", color: "#2563eb", titleAr: "منطقة الساحل والمنصورة", titleEn: "North Coast & Mansoura Zone" },
+        { key: "ورش ومراكز صيانة", color: "#ea580c", titleAr: "ورش ومراكز صيانة ومغاسل", titleEn: "Workshops & Maintenance Centers" },
+        { key: "مصانع وموردين ومدابح", color: "#9333ea", titleAr: "مصانع وموردين ومدابح", titleEn: "Factories, Suppliers & Slaughterhouses" },
+        { key: "أماكن أخرى وعملاء", color: "#0284c7", titleAr: "أماكن أخرى وعملاء ومواقع إضافية", titleEn: "Other Locations & Clients" }
       ];
       if (grid) {
         grid.innerHTML = zones.map(z => {
@@ -12086,7 +11874,7 @@ body [class*=bg-gradient-]{background-image:none!important}body button:not(.leaf
             <button type="button" onclick="openOverviewRouteInGoogleMaps()" style="background:#0f766e!important;color:#ffffff!important;border:1.5px solid #115e59!important;" class="h-11 px-3 rounded-xl font-black text-xs shadow-md flex items-center justify-center gap-1.5 transition">
               <span>🚀 ${tr("عرض المسار في Maps", "View Route in Maps")}</span>
             </button>
-            <button type="button" id="btnSimDriverRoute" onclick="toggleInAppDriverSimulation()" style="background:#0369a1!important;color:#ffffff!important;border:1.5px solid #075985!important;" class="h-11 px-3 rounded-xl font-black text-xs shadow-md flex items-center justify-center gap-1.5 transition">
+            <button type="button" id="btnSimDriverRouteMulti" onclick="toggleInAppDriverSimulation()" style="background:#0369a1!important;color:#ffffff!important;border:1.5px solid #075985!important;" class="h-11 px-3 rounded-xl font-black text-xs shadow-md flex items-center justify-center gap-1.5 transition">
               <span>▶️ ${tr("محاكاة تتبع السائق", "Simulate Driver")}</span>
             </button>
           </div>
@@ -12841,7 +12629,8 @@ function pinStatus(loc){return ({list:tr("مطابق لدبوس القائمة",
       document.getElementById("viewMap").classList.toggle("hidden", tab !== "map");
       document.getElementById("viewCards").classList.toggle("hidden", tab !== "cards");
       document.getElementById("viewAnalytics").classList.toggle("hidden", tab !== "analytics");
-      document.getElementById("viewFleetMaster").classList.toggle("hidden", tab !== "fleetmaster");
+      if (tab === "analytics" && typeof initSmartRouteCalculator === "function") initSmartRouteCalculator();
+      if (document.getElementById("viewFleetMaster")) document.getElementById("viewFleetMaster").classList.toggle("hidden", tab !== "fleetmaster");
       document.getElementById("viewLocator").classList.toggle("hidden", tab !== "locator");
       document.getElementById("viewOptimizer").classList.toggle("hidden", tab !== "optimizer");
       document.getElementById("viewGeofence").classList.toggle("hidden", tab !== "geofence");
@@ -12859,11 +12648,11 @@ function pinStatus(loc){return ({list:tr("مطابق لدبوس القائمة",
       document.getElementById("tabBtnMap").className = tab === "map" ? activeCls : idleCls;
       document.getElementById("tabBtnCards").className = tab === "cards" ? activeCls : idleCls;
       document.getElementById("tabBtnAnalytics").className = tab === "analytics" ? activeCls : idleCls;
-      document.getElementById("tabBtnFleetMaster").className = tab === "fleetmaster" ? activeCls : idleGoldCls;
+      if (document.getElementById("tabBtnFleetMaster")) document.getElementById("tabBtnFleetMaster").className = tab === "fleetmaster" ? activeCls : idleGoldCls;
       if (document.getElementById("tabBtnLocator")) document.getElementById("tabBtnLocator").className = tab === "locator" ? activeCls : idleCls;
       if (document.getElementById("tabBtnOptimizer")) document.getElementById("tabBtnOptimizer").className = tab === "optimizer" ? activeCls : idleCls;
       if (document.getElementById("tabBtnGeofence")) document.getElementById("tabBtnGeofence").className = tab === "geofence" ? activeCls : idleCls;
-      if (document.getElementById("tabBtnGuide")) if (document.getElementById("tabBtnGuide")) document.getElementById("tabBtnGuide").className = tab === "guide" ? activeCls : idleCls;
+      if (document.getElementById("tabBtnGuide")) document.getElementById("tabBtnGuide").className = tab === "guide" ? activeCls : idleCls;
       if (document.getElementById("tabBtnViolations")) document.getElementById("tabBtnViolations").className = tab === "violations" ? activeCls : "px-2.5 sm:px-3.5 py-2 rounded-lg text-[11px] sm:text-xs font-extrabold transition text-center text-rose-200 hover:bg-rose-900/60";
       if (tab === "violations" && typeof initViolationsDashboardTab === "function") initViolationsDashboardTab();
       if (document.getElementById("tabBtnDct")) document.getElementById("tabBtnDct").className = tab === "dct" ? activeCls : "px-2.5 sm:px-3.5 py-2 rounded-lg text-[11px] sm:text-xs font-extrabold transition text-center text-sky-200 hover:bg-sky-900/60";
@@ -12924,7 +12713,7 @@ function pinStatus(loc){return ({list:tr("مطابق لدبوس القائمة",
 let activePage='map', draftStops=[];
 const byId=id=>document.getElementById(id);
 const normalized=value=>String(value||'').toLowerCase().replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\s+/g,'');
-const pageNames={map:['خطوط السير','Routes'],cards:['بطاقات الفروع','Branch cards'],analytics:['تحليل الرحلات','Trip analytics'],fleetmaster:['سجل الأسطول','Fleet register'],locator:['بحث إحداثيات وموقع','Smart Locator'],optimizer:['مطابقة ومقارنة المسار','Route Optimizer'],geofence:['نطاقات المناطق (Geofence)','Geofence Zones'],violations:['داشبورد مخالفات السرعة (Live)','Live Speed Violations'],tracking:['تقارير تتبع الأسطول (All Cars & DC)','Fleet Tracking Reports (All & DC)'],masterdata:['الماستر داتا — سجل وبحث السيارات الشامل','Fleet Master Data Lookup'],weatherroads:['حالة الطقس والطرق اليومية (بث حي)','Live Weather & Roads Status']};
+const pageNames={map:['خطوط السير','Routes'],cards:['بطاقات الفروع','Branch cards'],analytics:['تحليل المسارات وحاسبة التكلفة الذكية','Smart Route & Cost Calculator'],fleetmaster:['سجل الأسطول','Fleet register'],locator:['بحث إحداثيات وموقع','Smart Locator'],optimizer:['مطابقة ومقارنة المسار','Route Optimizer'],geofence:['نطاقات المناطق (Geofence)','Geofence Zones'],violations:['داشبورد مخالفات السرعة (Live)','Live Speed Violations'],tracking:['تقارير تتبع الأسطول (All Cars & DC)','Fleet Tracking Reports (All & DC)'],masterdata:['الماستر داتا — سجل وبحث السيارات الشامل','Fleet Master Data Lookup'],weatherroads:['حالة الطقس والطرق اليومية (بث حي)','Live Weather & Roads Status']};
 const config={
  cards:[['cardSectorSelect','القطاع','Sector']],
  analytics:[['anHubSelect','مخزن الانطلاق','Origin warehouse'],['anSectorSelect','القطاع','Sector'],['anVehicleSelect','فئة السيارة','Vehicle category'],['anChartMetricSelect','مؤشر الرسم','Chart metric'],['anSortSelect','ترتيب النتائج','Sort order'],['anFreqSelect','عدد الرحلات','Frequency']],
@@ -12959,19 +12748,25 @@ function updatePageBar(){
   if(byId('aiValidationBtn')){
    byId('aiValidationBtn').innerHTML=tr('🤖 فحص الذكاء الاصطناعي (AI Validation)','🤖 AI Route Validation');
   }
+  const isMapTab = (activePage === 'map');
+  const tbActions = document.querySelector('#panelToolbar .toolbarActions');
+  if (tbActions) {
+    tbActions.classList.toggle('hidden-toolbar-actions', !isMapTab);
+    tbActions.style.setProperty('display', isMapTab ? 'flex' : 'none', 'important');
+  }
   if(byId('tripDetailsBtn')){
    byId('tripDetailsBtn').textContent=tr('تفاصيل الرحلة','Trip details');
-   byId('tripDetailsBtn').hidden=(activePage!=='map');
+   byId('tripDetailsBtn').hidden=!isMapTab;
   }
   if(byId('panelFilter')){
-   byId('panelFilter').hidden=(activePage==='locator'||activePage==='optimizer'||activePage==='geofence'||activePage==='guide'||activePage==='violations'||activePage==='tracking'||activePage==='masterdata'||activePage==='weatherroads');
+   byId('panelFilter').hidden=!isMapTab;
   }
   if(byId('topSyncBtn')){
-   byId('topSyncBtn').hidden=(activePage!=='map');
+   byId('topSyncBtn').hidden=!isMapTab;
   }
  if(byId('tripDetailsTitle'))byId('tripDetailsTitle').textContent=tr('تفاصيل الرحلة ومواعيد التحرك وبيانات المركبة','Trip Details, Schedule & Vehicle Profile');
  if(byId('closeTripDetailsBtn'))byId('closeTripDetailsBtn').textContent=tr('إغلاق','Close');
- ['map','cards','analytics','fleetmaster','locator','optimizer','geofence','guide'].forEach((p,i)=>{const b=byId(['tabBtnMap','tabBtnCards','tabBtnAnalytics','tabBtnFleetMaster','tabBtnLocator','tabBtnOptimizer','tabBtnGeofence','tabBtnGuide'][i]);if(b)b.textContent=tr(...pageNames[p])});
+ ['map','cards','analytics','locator','optimizer','geofence'].forEach((p,i)=>{const b=byId(['tabBtnMap','tabBtnCards','tabBtnAnalytics','tabBtnLocator','tabBtnOptimizer','tabBtnGeofence'][i]);if(b&&pageNames[p])b.textContent=tr(...pageNames[p])});
  const sel=id=>byId(id)?.selectedOptions?.[0]?.textContent.trim()||'';
  const rows=activePage==='map'?[shortLocName(LOCATIONS.find(l=>l.id===currentOriginId)),currentTripType==='single'?shortLocName(LOCATIONS.find(l=>l.id===currentDestId)):tr('رحلة مجمعة ('+multiTripStops.length+' محطات)','Multi-stop trip ('+multiTripStops.length+' stops)'),selectedMasterVehicle?.plate, currentRoadAvoidMode!=='none'?getRoadAvoidModeLabel(currentRoadAvoidMode):'']:(config[activePage]||[]).filter(([id])=>byId(id)&&byId(id).value&&byId(id).value!=='all').map(([id])=>sel(id)||byId(id).value);
  byId('appliedSummary').textContent=rows.filter(Boolean).join(' · ')||tr('كل النتائج','All results');
@@ -13544,71 +13339,8 @@ async function fetchGoogleLiveDirections(orig, dest) {
   return { routes: parsed, rawResult: data };
 }
 
-const __origSyncLiveRoutePair = typeof syncLiveRoutePair === "function" ? syncLiveRoutePair : null;
-syncLiveRoutePair = async function(originId, destId, forceRefresh) {
-  const orig = LOCATIONS.find(x => x.id === originId);
-  const dest = LOCATIONS.find(x => x.id === destId);
-  if (!orig || !dest || orig.id === dest.id) return false;
-  const pairKey = `${orig.id}__${dest.id}`;
-  const nowMs = Date.now();
-  const cached = liveSyncedRoutesCache[pairKey];
-  if (!forceRefresh && cached && (nowMs - (cached.ts || 0) < 60 * 1000)) {
-    return false;
-  }
-  const bridgeBase = (getLiveApiConfig().gatewayUrl || gmapsAppsScriptBridgeUrl || "https://script.google.com/macros/s/AKfycbyBaClY4cnLrWeSVPpesWFlE-EGsky-Sa2L6K44JaBh8hnFog_B6PBeTy1mDILJfIOwPg/exec").trim();
-  if (bridgeBase && bridgeBase.startsWith("https://script.google.com/")) {
-    try {
-      const bRes = await fetch(`${bridgeBase}?origin=${orig.lat},${orig.lng}&destination=${dest.lat},${dest.lng}&t=${nowMs}`);
-      if (bRes.ok) {
-        const bData = await bRes.json();
-        if (bData && Array.isArray(bData.routes) && bData.routes.length > 0) {
-          liveSyncedRoutesCache[pairKey] = {
-            ts: nowMs,
-            sourceLabel: "⚡ متزامن لحظياً مع Google Maps (Apps Script Live)",
-            routes: bData.routes.slice(0, 3)
-          };
-          lastGoogleApiStatusText = "✅ متصل حي مع Google Maps عبر Apps Script Bridge";
-          try { localStorage.setItem("seoudi_fleet_live_routes_v15", JSON.stringify(liveSyncedRoutesCache)); } catch (e) {}
-          if (routePairMemoCache) routePairMemoCache.clear();
-          const stEl = document.getElementById("gpsStatusText");
-          if (stEl) stEl.textContent = `⚡ متزامن حياً مع Google Maps (${shortLocName(orig)} ➔ ${shortLocName(dest)}) — ${new Date().toLocaleTimeString("ar-EG")}`;
-          return true;
-        }
-      }
-    } catch (e) {}
-  }
-  try {
-    const gRes = await fetchGoogleLiveDirections(orig, dest);
-    if (gRes && gRes.routes && gRes.routes.length > 0) {
-      liveSyncedRoutesCache[pairKey] = {
-        ts: nowMs,
-        sourceLabel: "⚡ متزامن لحظياً مع Google Routes API (مرور حي)",
-        routes: gRes.routes
-      };
-      try { localStorage.setItem("seoudi_fleet_live_routes_v15", JSON.stringify(liveSyncedRoutesCache)); } catch (e) {}
-      if (routePairMemoCache) routePairMemoCache.clear();
-      const stEl = document.getElementById("gpsStatusText");
-      if (stEl) stEl.textContent = `⚡ متزامن حياً مع Google Routes (${shortLocName(orig)} ➔ ${shortLocName(dest)}) — ${new Date().toLocaleTimeString("ar-EG")}`;
-      return true;
-    }
-  } catch (e) {}
-  if (__origSyncLiveRoutePair) {
-    return __origSyncLiveRoutePair(originId, destId, forceRefresh);
-  }
-  return false;
-};
 
-async function toggleGoogleLiveTrafficMap() {
-  isGoogleTrafficMapActive = !isGoogleTrafficMapActive;
-  const btn = document.getElementById("btnToggleGoogleTrafficMap");
-  if (isGoogleTrafficMapActive) {
-    if (btn) btn.innerHTML = "<span>⚡ جاري مزامنة مرور Google الحي...</span>";
-    await runFullLiveSyncNow(false);
-    if (btn) btn.innerHTML = "<span>✅ بث Google Traffic مفعّل (تحديث كل 60 ث)</span>";
-  } else {
-    if (btn) btn.innerHTML = "<span>🗺️ بث Google Traffic الحي</span>";
-  }
-}
+// [Enterprise Audit Fix] Removed duplicate syncLiveRoutePair override
 
 function openWazeIncidentsModal() {
   const orig = LOCATIONS.find(x => x.id === currentOriginId) || LOCATIONS[0];
@@ -15579,11 +15311,11 @@ function setTrackingMapBase(kind) {
   if (!trkMapInstance) return;
   if (window.trkBaseTileLayer) trkMapInstance.removeLayer(window.trkBaseTileLayer);
   if (kind === "sat") {
-    window.trkBaseTileLayer = L.tileLayer("https://mt{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}&hl=ar", { maxZoom: 20, subdomains: ["0", "1", "2", "3"], attribution: "Google Satellite" }).addTo(trkMapInstance);
+    window.trkBaseTileLayer = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 18, attribution: "Esri Satellite" }).addTo(trkMapInstance);
   } else if (kind === "arcgis") {
     window.trkBaseTileLayer = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", { maxZoom: 18, attribution: "Esri ArcGIS" }).addTo(trkMapInstance);
   } else {
-    window.trkBaseTileLayer = L.tileLayer("https://mt{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}&hl=ar", { maxZoom: 20, subdomains: ["0", "1", "2", "3"], attribution: "Google Maps" }).addTo(trkMapInstance);
+    window.trkBaseTileLayer = L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", { maxZoom: 19, subdomains: "abcd", attribution: "CARTO" }).addTo(trkMapInstance);
   }
 }
 
@@ -15799,11 +15531,35 @@ function exportTrackingReportCsv(mode) {
   }
 }
 
-async function exportTrackingInfographic() {
+function classifyDcSubCategory(v) {
+  const d = String(v.desc || "").toLowerCase();
+  if (/مدبح|مذبح/i.test(d)) return "🥩 تبريد مدبح";
+  if (/آيس|ايس|ice/i.test(d)) return "🍨 آيس كريم";
+  if (/تجميد/i.test(d)) return "❄️ تبريد وتجميد";
+  if (/تبريد/i.test(d)) return "🧊 تبريد فقط";
+  if (/جاف|dry/i.test(d)) return "📦 جاف (Dry)";
+  return "🚛 نقل عام";
+}
+
+function classifyDcWarehouseCategory(v) {
+  const b = String(v.branch || "").toLowerCase();
+  if (/october|أكتوبر|اكتوبر/.test(b) && !/spare/.test(b)) return "🏭 مخزن أكتوبر الرئيسي (WH October — جاف)";
+  if (/kuwait|كويت/.test(b)) return "❄️ ثلاجة الكويتية (WH Kuwaiti — مبرد/مجمد)";
+  if (/salam|سلام/.test(b)) return "🏭 مخزن السلام (WH Salam)";
+  if (/spare|احتياط/.test(b)) return "🔧 احتياطي المخازن (Oct-Spare)";
+  return `🏢 ${v.branch || "أخرى"}`;
+}
+
+async function exportTrackingInfographic(reportMode = "summary") {
+  const isSummary = (reportMode === "summary");
   const dataset = getEnrichedTrackingDataset(trkActiveSubReport);
-  const titleAr = trkActiveSubReport === "dc" ? "تقرير إنفوجرافيك تتبع سيارات التوزيع (DC Tracking)" : "تقرير إنفوجرافيك تتبع كامل الأسطول (All Cars Tracking)";
-  const speedRuleText = trkActiveSubReport === "dc" ? "حد السرعة المعتمد: > 100 كم/س لسيارات المخازن (DC)" : "حد السرعة المعتمد: > 85 كم/س للسوزوكي والفان · > 100 كم/س للنقل والجامبو والدبابة";
-  const nowStr = new Date().toLocaleString("ar-EG", { dateStyle: "medium", timeStyle: "short" });
+  const titleAr = trkActiveSubReport === "dc"
+    ? (isSummary ? "التقرير التنفيذي الملخص — تتبع سيارات المخازن (DC)" : "التقرير الإجمالي المفصل بالفئات — سيارات المخازن (DC)")
+    : (isSummary ? "التقرير التنفيذي الملخص — كامل الأسطول (All Cars)" : "التقرير الإجمالي المفصل بالإدارات — كامل الأسطول (All Cars)");
+  const speedRuleText = trkActiveSubReport === "dc"
+    ? "حد السرعة المعتمد لسيارات المخازن (DC): > 100 كم/س"
+    : "حد السرعة المعتمد: > 85 كم/س للسوزوكي والفان · > 100 كم/س للنقل والجامبو والدبابة";
+  const nowStr = new Date().toLocaleString("ar-EG", { dateStyle: "full", timeStyle: "short" });
 
   const total = dataset.length;
   const movingList = dataset.filter(v => isTrackedVehicleMoving(v)).sort((a, b) => b.speed - a.speed);
@@ -15811,121 +15567,126 @@ async function exportTrackingInfographic() {
   const insideList = dataset.filter(v => v.locInfo.isInside);
   const speedingList = dataset.filter(v => isTrackedVehicleSpeeding(v, trkActiveSubReport)).sort((a, b) => b.speed - a.speed);
 
-  const actCounts = {
-    "📦 تنزيل": 0,
-    "⬆️ تحميل": 0,
-    "🪵 تحميل أو تنزيل بالتات": 0,
-    "🅿️ راكن أو غسيل": 0,
-    "🔧 صيانة / ورشة": 0,
-    "🏭 استلام / مورد": 0,
-    "🛣️ على الطريق": 0
-  };
+  // Group by Main Category -> Sub-Category
+  const grouped = new Map();
   dataset.forEach(v => {
-    const lbl = v.locInfo.activityTag?.label || "🛣️ على الطريق";
-    if (actCounts[lbl] !== undefined) actCounts[lbl]++;
-    else if (lbl.includes("غسيل")) actCounts["🅿️ راكن أو غسيل"]++;
-    else actCounts["🛣️ على الطريق"]++;
+    const mainCat = trkActiveSubReport === "dc"
+      ? classifyDcWarehouseCategory(v)
+      : `🏢 إدارة: ${v.dept || "غير محدد"}`;
+    const subCat = trkActiveSubReport === "dc"
+      ? classifyDcSubCategory(v)
+      : `🏪 ${v.branch || "عام"}`;
+    if (!grouped.has(mainCat)) grouped.set(mainCat, new Map());
+    const subMap = grouped.get(mainCat);
+    if (!subMap.has(subCat)) subMap.set(subCat, []);
+    subMap.get(subCat).push(v);
   });
 
-  // Optional live Gemini AI executive insight (falls back cleanly to instant smart summary if no key)
-  let aiInsight = `إجمالي المركبات المرصودة ${total} مركبة: منها ${movingList.length} مركبة متحركة فعلياً على الطرق (${Math.round((movingList.length / Math.max(1, total)) * 100)}%)، و${stoppedList.length} مركبة متوقفة، و${insideList.length} مركبة متواجدة داخل الفروع والمخازن والورش (${actCounts["📦 تنزيل"]} تنزيل بالفروع · ${actCounts["⬆️ تحميل"]} تحميل بالمخازن · ${actCounts["🪵 تحميل أو تنزيل بالتات"]} بالتات أيبرنا · ${actCounts["🅿️ راكن أو غسيل"]} راكن/غسيل بأبو رواش). ` +
-    (speedingList.length > 0
-      ? `تم رصد ${speedingList.length} حالة تجاوز سرعة فورية تستدعي التنبيه المباشر للسائقين.`
-      : `مؤشر السلامة ممتاز: لا توجد أي حالات تجاوز سرعة مرصودة في هذه اللحظة.`);
+  // Top-Management Category Summary Cards HTML
+  let categorySummaryCardsHtml = "";
+  let detailedSectionsHtml = "";
 
-  const gKey = typeof getGeminiBotApiKey === "function" ? getGeminiBotApiKey() : "";
-  if (gKey && gKey.startsWith("AIza")) {
-    try {
-      showToast("🤖 جاري توليد ملخص Gemini AI التنفيذي للإنفوجرافيك...");
-      const promptTxt = `أنت مدير تشغيل أسطول سوبر ماركت سعودي. اكتب ملخصاً تنفيذياً عربياً احترافياً من 3 جمل قصيرة بناءً على البيانات التالية: التقرير=${titleAr}، الإجمالي=${total}، متحركة=${movingList.length}، متوقفة=${stoppedList.length}، تنزيل بالفروع=${actCounts["📦 تنزيل"]}، تحميل بالمخازن=${actCounts["⬆️ تحميل"]}، بالتات أيبرنا=${actCounts["🪵 تحميل أو تنزيل بالتات"]}، راكن/غسيل أبو رواش=${actCounts["🅿️ راكن أو غسيل"]}، صيانة/ورش=${actCounts["🔧 صيانة / ورشة"]}، تجاوزات السرعة=${speedingList.length}.`;
-      const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(gKey)}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ contents: [{ parts: [{ text: promptTxt }] }] })
-      });
-      if (resp.ok) {
-        const j = await resp.json();
-        const txt = j?.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (txt && txt.trim().length > 20) aiInsight = txt.trim().replace(/\n/g, "<br>");
+  for (const [mainCat, subMap] of grouped.entries()) {
+    const catVehicles = Array.from(subMap.values()).flat();
+    const cTot = catVehicles.length;
+    const cMov = catVehicles.filter(v => isTrackedVehicleMoving(v)).length;
+    const cIn = catVehicles.filter(v => v.locInfo.isInside).length;
+    const cSpd = catVehicles.filter(v => isTrackedVehicleSpeeding(v, trkActiveSubReport)).length;
+
+    const subPills = Array.from(subMap.entries()).map(([sc, arr]) => {
+      const mCnt = arr.filter(v => isTrackedVehicleMoving(v)).length;
+      return `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;font-size:12px;">
+        <span style="font-weight:800;color:#0f172a;">${sc}</span>
+        <span style="font-weight:900;color:#065f46;">${arr.length} سيارة <span style="color:#0284c7;font-size:11px;">(${mCnt} متحركة)</span></span>
+      </div>`;
+    }).join("");
+
+    categorySummaryCardsHtml += `
+      <div style="background:#fff;border:1.5px solid #cbd5e1;border-radius:16px;padding:14px;box-shadow:0 4px 12px rgba(0,0,0,.04);">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:2px solid #ecfdf5;padding-bottom:8px;margin-bottom:10px;">
+          <div style="font-weight:900;font-size:14px;color:#064e3b;">${mainCat}</div>
+          <span style="background:#064e3b;color:#fff;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:900;">${cTot} سيارة</span>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px;text-align:center;font-size:11px;">
+          <div style="background:#ecfdf5;padding:5px;border-radius:8px;font-weight:900;color:#065f46;">🟢 داخل موقع: ${cIn}</div>
+          <div style="background:#f0f9ff;padding:5px;border-radius:8px;font-weight:900;color:#0369a1;">🚚 متحركة: ${cMov}</div>
+          <div style="background:${cSpd?'#fef2f2':'#f8fafc'};padding:5px;border-radius:8px;font-weight:900;color:${cSpd?'#b91c1c':'#64748b'};">🚨 سرعة: ${cSpd}</div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr;gap:5px;">${subPills}</div>
+      </div>`;
+
+    if (!isSummary) {
+      let subTables = "";
+      for (const [sc, arr] of subMap.entries()) {
+        const rows = arr.map((v, idx) => `
+          <tr style="border-bottom:1px solid #e2e8f0;background:${idx % 2 === 0 ? '#ffffff' : '#f8fafc'};">
+            <td style="padding:7px 8px;text-align:center;font-weight:700;color:#64748b;">${idx + 1}</td>
+            <td style="padding:7px 8px;font-weight:900;color:#064e3b;white-space:nowrap;">${v.code}</td>
+            <td style="padding:7px 8px;font-weight:700;">${v.desc || "—"}</td>
+            <td style="padding:7px 8px;font-weight:800;">${v.locInfo.exactPlace}</td>
+            <td style="padding:7px 8px;font-weight:800;">${v.locInfo.activityTag?.label || "—"}</td>
+            <td style="padding:7px 8px;font-size:11px;">${v.locInfo.nearestBranchText}</td>
+            <td style="padding:7px 8px;text-align:center;font-weight:900;color:${isTrackedVehicleSpeeding(v, trkActiveSubReport) ? '#b91c1c' : (isTrackedVehicleMoving(v) ? '#047857' : '#64748b')};">${v.speed} كم/س</td>
+          </tr>`).join("");
+        subTables += `
+          <div style="margin-top:10px;border:1px solid #cbd5e1;border-radius:12px;overflow:hidden;">
+            <div style="background:#f1f5f9;padding:7px 12px;font-weight:900;font-size:12.5px;color:#0f172a;display:flex;justify-content:space-between;">
+              <span>${sc}</span>
+              <span style="color:#065f46;">الإجمالي: ${arr.length}</span>
+            </div>
+            <table style="width:100%;border-collapse:collapse;font-size:11.5px;text-align:right;">
+              <thead><tr style="background:#0f172a;color:#fff;"><th style="padding:6px;">#</th><th style="padding:6px;">الكود</th><th style="padding:6px;">الوصف</th><th style="padding:6px;">الموقع الفعلي</th><th style="padding:6px;">النشاط</th><th style="padding:6px;">أقرب فرع</th><th style="padding:6px;text-align:center;">السرعة</th></tr></thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>`;
       }
-    } catch (e) {}
+      detailedSectionsHtml += `
+        <div style="margin-top:18px;background:#fff;border:2px solid #065f46;border-radius:16px;padding:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #d1fae5;padding-bottom:8px;">
+            <span style="font-size:15px;font-weight:900;color:#064e3b;">${mainCat}</span>
+            <span style="background:#064e3b;color:#fff;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:900;">${cTot} مركبة</span>
+          </div>
+          ${subTables}
+        </div>`;
+    }
   }
 
-  const barRows = Object.entries(actCounts).map(([k, cnt]) => {
-    const pct = Math.round((cnt / Math.max(1, total)) * 100);
-    return `<div style="margin-bottom:8px;">
-      <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;margin-bottom:3px;">
-        <span>${k}</span><span>${cnt} مركبة (${pct}%)</span>
-      </div>
-      <div style="height:10px;background:#e2e8f0;border-radius:999px;overflow:hidden;">
-        <div style="width:${Math.max(pct, cnt > 0 ? 4 : 0)}%;height:100%;background:linear-gradient(90deg,#065f46,#10b981);border-radius:999px;"></div>
-      </div>
-    </div>`;
-  }).join("");
-
-  const speedViolHtml = speedingList.length
-    ? `<div style="background:#fef2f2;border:2px solid #f87171;border-radius:14px;padding:12px;margin-top:14px;">
-        <div style="font-weight:900;color:#991b1b;font-size:14px;margin-bottom:8px;">🚨 حالات تجاوز السرعة المرصودة (${speedingList.length})</div>
-        <table style="width:100%;border-collapse:collapse;font-size:12px;">
-          <thead><tr style="background:#991b1b;color:#fff;"><th style="padding:6px;">الكود</th><th style="padding:6px;">المركبة</th><th style="padding:6px;">الموقع</th><th style="padding:6px;">السرعة</th></tr></thead>
-          <tbody>${speedingList.map(v => `<tr style="border-bottom:1px solid #fecaca;"><td style="padding:6px;font-weight:900;">${v.code}</td><td style="padding:6px;">${v.desc}</td><td style="padding:6px;">${v.locInfo.exactPlace}</td><td style="padding:6px;font-weight:900;color:#b91c1c;">${v.speed} كم/س (حد ${getTrackedSpeedLimitKmh(v, trkActiveSubReport)})</td></tr>`).join("")}</tbody>
-        </table>
-      </div>`
-    : `<div style="background:#ecfdf5;border:1.5px solid #34d399;border-radius:14px;padding:10px 14px;margin-top:14px;font-weight:800;color:#065f46;font-size:12.5px;">✅ لا توجد أي حالات تجاوز سرعة حالياً (${speedRuleText})</div>`;
-
-  const topTableRows = dataset.slice(0, 60).map((v, i) => `
-    <tr style="border-bottom:1px solid #e2e8f0;">
-      <td style="padding:5px 6px;text-align:center;">${i + 1}</td>
-      <td style="padding:5px 6px;font-weight:900;">${v.code}</td>
-      <td style="padding:5px 6px;">${v.desc}</td>
-      <td style="padding:5px 6px;">${v.locInfo.exactPlace}</td>
-      <td style="padding:5px 6px;font-weight:800;">${v.locInfo.activityTag?.label || "—"}</td>
-      <td style="padding:5px 6px;text-align:center;font-weight:900;color:${isTrackedVehicleSpeeding(v, trkActiveSubReport) ? '#b91c1c' : (isTrackedVehicleMoving(v) ? '#047857' : '#64748b')};">${v.speed} كم/س</td>
-    </tr>`).join("");
+  const aiInsight = `تقرير الإدارة العليا: إجمالي المركبات ${total} مركبة (${insideList.length} داخل المواقع التشغيلية، ${movingList.length} متحركة على المحاور، ${stoppedList.length} متوقفة). ` +
+    (speedingList.length > 0 ? `تم رصد ${speedingList.length} مخالفة سرعة تتطلب المتابعة الفورية.` : `مستوى الانضباط المروري ممتاز (0 مخالفات سرعة).`);
 
   const infoHtml = `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>${titleAr}</title>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet">
-  <style>body{font-family:Cairo,sans-serif;background:#f1f5f9;color:#0f172a;margin:0;padding:18px;} .sheet{max-width:980px;margin:auto;background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.15);} .no-print{display:flex;justify-content:center;gap:10px;margin-bottom:14px;} .btn{padding:9px 18px;border:none;border-radius:10px;font-family:inherit;font-weight:900;cursor:pointer;font-size:13px;} @media print{.no-print{display:none!important;} body{background:#fff;padding:0;} .sheet{box-shadow:none;}}</style></head>
+  <style>body{font-family:Cairo,sans-serif;background:#e2e8f0;color:#0f172a;margin:0;padding:18px;} .sheet{max-width:1120px;margin:auto;background:#f8fafc;border-radius:22px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.18);} .no-print{display:flex;justify-content:center;gap:10px;margin-bottom:14px;} .btn{padding:10px 20px;border:none;border-radius:12px;font-family:inherit;font-weight:900;cursor:pointer;font-size:13px;} @media print{.no-print{display:none!important;} body{background:#fff;padding:0;} .sheet{box-shadow:none;}}</style></head>
   <body>
     <div class="no-print">
-      <button class="btn" style="background:#065f46;color:#fff;" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
-      <button class="btn" style="background:#0284c7;color:#fff;" onclick="window.close()">✕ إغلاق</button>
+      <button class="btn" style="background:#065f46;color:#fff;" onclick="window.print()">🖨️ طباعة / حفظ PDF للإدارة العليا</button>
+      <button class="btn" style="background:#1e293b;color:#fff;" onclick="window.close()">✕ إغلاق</button>
     </div>
     <div class="sheet">
-      <div style="background:linear-gradient(135deg,#064e3b,#047857);color:#fff;padding:22px 26px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+      <div style="background:linear-gradient(135deg,#022c22,#065f46,#0f766e);color:#fff;padding:24px 28px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
         <div>
-          <div style="font-size:11px;color:#fde68a;font-weight:800;">سوبر ماركت سعودي — إدارة تشغيل ومتابعة الأسطول (Seoudi Fleet Maps)</div>
-          <h1 style="margin:4px 0 2px;font-size:21px;font-weight:900;">${titleAr}</h1>
-          <div style="font-size:11.5px;color:#d1fae5;">${speedRuleText}</div>
+          <div style="font-size:12px;color:#fde68a;font-weight:900;">سوبر ماركت سعودي — لوحة تقارير الإدارة العليا (Top Management Executive Brief)</div>
+          <h1 style="margin:4px 0 3px;font-size:22px;font-weight:900;">${titleAr}</h1>
+          <div style="font-size:12px;color:#d1fae5;font-weight:700;">${speedRuleText}</div>
         </div>
-        <div style="background:rgba(255,255,255,.15);padding:8px 14px;border-radius:12px;font-size:12px;font-weight:800;">🕒 ${nowStr}</div>
+        <div style="background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);padding:10px 16px;border-radius:14px;font-size:12.5px;font-weight:800;">🕒 ${nowStr}</div>
       </div>
-      <div style="padding:20px 24px;">
-        <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:16px;">
-          <div style="background:#f8fafc;border:2px solid #cbd5e1;border-radius:14px;padding:12px;text-align:center;"><div style="font-size:11px;font-weight:800;color:#475569;">إجمالي الأسطول</div><div style="font-size:26px;font-weight:900;">${total}</div></div>
-          <div style="background:#ecfdf5;border:2px solid #34d399;border-radius:14px;padding:12px;text-align:center;"><div style="font-size:11px;font-weight:800;color:#065f46;">🟢 داخل المواقع</div><div style="font-size:26px;font-weight:900;color:#065f46;">${insideList.length}</div></div>
-          <div style="background:#f0f9ff;border:2px solid #38bdf8;border-radius:14px;padding:12px;text-align:center;"><div style="font-size:11px;font-weight:800;color:#0369a1;">🚚 متحركة فعلياً</div><div style="font-size:26px;font-weight:900;color:#0369a1;">${movingList.length}</div></div>
-          <div style="background:#fffbeb;border:2px solid #fbbf24;border-radius:14px;padding:12px;text-align:center;"><div style="font-size:11px;font-weight:800;color:#92400e;">🛑 متوقفة</div><div style="font-size:26px;font-weight:900;color:#92400e;">${stoppedList.length}</div></div>
-          <div style="background:#fef2f2;border:2px solid #f87171;border-radius:14px;padding:12px;text-align:center;"><div style="font-size:11px;font-weight:800;color:#991b1b;">🚨 تجاوز سرعة</div><div style="font-size:26px;font-weight:900;color:#991b1b;">${speedingList.length}</div></div>
+      <div style="padding:22px 26px;">
+        <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:18px;">
+          <div style="background:#fff;border:2px solid #cbd5e1;border-radius:16px;padding:14px;text-align:center;"><div style="font-size:11.5px;font-weight:800;color:#475569;">إجمالي الأسطول</div><div style="font-size:28px;font-weight:900;">${total}</div></div>
+          <div style="background:#ecfdf5;border:2px solid #10b981;border-radius:16px;padding:14px;text-align:center;"><div style="font-size:11.5px;font-weight:800;color:#065f46;">🟢 داخل المواقع</div><div style="font-size:28px;font-weight:900;color:#065f46;">${insideList.length}</div></div>
+          <div style="background:#f0f9ff;border:2px solid #0ea5e9;border-radius:16px;padding:14px;text-align:center;"><div style="font-size:11.5px;font-weight:800;color:#0369a1;">🚚 متحركة فعلياً</div><div style="font-size:28px;font-weight:900;color:#0369a1;">${movingList.length}</div></div>
+          <div style="background:#fffbeb;border:2px solid #f59e0b;border-radius:16px;padding:14px;text-align:center;"><div style="font-size:11.5px;font-weight:800;color:#92400e;">🛑 متوقفة</div><div style="font-size:28px;font-weight:900;color:#92400e;">${stoppedList.length}</div></div>
+          <div style="background:#fef2f2;border:2px solid #ef4444;border-radius:16px;padding:14px;text-align:center;"><div style="font-size:11.5px;font-weight:800;color:#991b1b;">🚨 تجاوز سرعة</div><div style="font-size:28px;font-weight:900;color:#991b1b;">${speedingList.length}</div></div>
         </div>
-        <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:16px;align-items:start;">
-          <div style="background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:14px;padding:14px;">
-            <div style="font-weight:900;font-size:14px;color:#064e3b;margin-bottom:10px;">📊 التوزيع التشغيلي للأسطول الآن</div>
-            ${barRows}
-          </div>
-          <div style="background:linear-gradient(135deg,#ecfdf5,#f0f9ff);border:1.5px solid #6ee7b7;border-radius:14px;padding:14px;">
-            <div style="font-weight:900;font-size:14px;color:#064e3b;margin-bottom:8px;">🤖 الملخص التنفيذي الذكي (Gemini AI)</div>
-            <div style="font-size:12.5px;line-height:1.85;font-weight:700;color:#1e293b;">${aiInsight}</div>
-          </div>
+        <div style="background:linear-gradient(135deg,#ecfdf5,#fffbeb);border:1.5px solid #10b981;border-radius:14px;padding:12px 16px;margin-bottom:18px;font-size:13px;font-weight:800;color:#064e3b;">
+          💡 <b>ملخص تنفيذي:</b> ${aiInsight}
         </div>
-        ${speedViolHtml}
-        <div style="margin-top:16px;">
-          <div style="font-weight:900;font-size:13.5px;color:#064e3b;margin-bottom:6px;">📋 تفاصيل مواقع وحالات المركبات (أول ${Math.min(60, dataset.length)} مركبة)</div>
-          <table style="width:100%;border-collapse:collapse;font-size:11px;">
-            <thead><tr style="background:#064e3b;color:#fff;"><th style="padding:6px;">#</th><th style="padding:6px;">الكود</th><th style="padding:6px;">المركبة</th><th style="padding:6px;">الموقع الفعلي</th><th style="padding:6px;">النشاط</th><th style="padding:6px;">السرعة</th></tr></thead>
-            <tbody>${topTableRows}</tbody>
-          </table>
+        <div style="font-size:15px;font-weight:900;color:#064e3b;margin-bottom:10px;">🗂️ التوزيع حسب الفئات والفئات الفرعية (Category & Sub-Category)</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;">
+          ${categorySummaryCardsHtml}
         </div>
+        ${detailedSectionsHtml}
       </div>
     </div>
   </body></html>`;
@@ -15935,15 +15696,105 @@ async function exportTrackingInfographic() {
     w.document.open();
     w.document.write(infoHtml);
     w.document.close();
-    showToast("🎨 تم فتح إنفوجرافيك التقرير الاحترافي جاهز للطباعة أو الحفظ كـ PDF!");
-  } else {
-    const blob = new Blob([infoHtml], { type: "text/html;charset=utf-8" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = `Seoudi_Infographic_${trkActiveSubReport}.html`;
-    a.click();
-    showToast("🎨 تم تحميل ملف الإنفوجرافيك HTML على جهازك!");
   }
+}
+
+// ==================== ENTERPRISE SMART ROUTE & COST CALCULATOR ENGINE ====================
+function initSmartRouteCalculator() {
+  const oSel = document.getElementById("scOrigSelect");
+  const dSel = document.getElementById("scDestSelect");
+  if (oSel && dSel && oSel.options.length === 0 && Array.isArray(LOCATIONS)) {
+    const opts = LOCATIONS.map(l => `<option value="${l.id}">[${l.code}] ${l.name}</option>`).join("");
+    oSel.innerHTML = opts;
+    dSel.innerHTML = opts;
+    oSel.value = currentOriginId || "WH_OCT";
+    dSel.value = currentDestId || "BR_ZAYED";
+  }
+  runSmartRouteCalculator(false);
+}
+
+function runSmartRouteCalculator(syncToast) {
+  const oSel = document.getElementById("scOrigSelect");
+  const dSel = document.getElementById("scDestSelect");
+  if (!oSel || !dSel) return;
+  if (oSel.options.length === 0) initSmartRouteCalculator();
+  const origId = oSel.value || currentOriginId || "WH_OCT";
+  const destId = dSel.value || currentDestId || "BR_ZAYED";
+  const vehId = document.getElementById("scVehSelect")?.value || "jumbo_7000";
+  const isRound = (document.getElementById("scRoundSelect")?.value || "round") === "round";
+  const fuelPrice = Math.max(1, parseFloat(document.getElementById("scFuelPriceInput")?.value || "20.5") || 20.5);
+  const tolls = Math.max(0, parseFloat(document.getElementById("scTollsInput")?.value || "0") || 0);
+
+  const spec = (typeof FLEET_VEHICLES !== "undefined" && FLEET_VEHICLES[vehId]) ? FLEET_VEHICLES[vehId] : { shortName: "جامبو 7000", fuelRate: 18.0, modeGroup: "jumbo" };
+  const pair = typeof computeRoutePair === "function" ? computeRoutePair(origId, destId, spec.modeGroup, vehId) : { activeKm: 28.3, activeMin: 35 };
+  const oneWayKm = Number(pair.activeKm || pair.d1 || 0);
+  const totalKm = +(oneWayKm * (isRound ? 2 : 1)).toFixed(1);
+  const oneWayMin = Number(pair.activeMin || pair.t1 || 0);
+  const totalMin = Math.round(oneWayMin * (isRound ? 2 : 1));
+  const fuelLiters = +((totalKm / 100) * (spec.fuelRate || 18)).toFixed(2);
+  const fuelCost = +(fuelLiters * fuelPrice).toFixed(2);
+  const totalCost = +(fuelCost + tolls).toFixed(2);
+  const cpk = totalKm > 0 ? +(totalCost / totalKm).toFixed(2) : 0;
+
+  const kpiEl = document.getElementById("scKpiResults");
+  if (kpiEl) {
+    kpiEl.innerHTML = `
+      <div class="bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-center"><div class="text-[10.5px] font-bold text-slate-600">📏 إجمالي المسافة</div><div class="text-xl font-black text-slate-900">${totalKm} كم</div></div>
+      <div class="bg-sky-50 border border-sky-300 rounded-xl p-2.5 text-center"><div class="text-[10.5px] font-bold text-sky-800">⏱️ زمن القيادة</div><div class="text-xl font-black text-sky-900">${totalMin} د</div></div>
+      <div class="bg-amber-50 border border-amber-300 rounded-xl p-2.5 text-center"><div class="text-[10.5px] font-bold text-amber-900">⛽ استهلاك الوقود</div><div class="text-xl font-black text-amber-950">${fuelLiters} لتر</div></div>
+      <div class="bg-emerald-50 border border-emerald-400 rounded-xl p-2.5 text-center"><div class="text-[10.5px] font-bold text-emerald-800">💰 التكلفة الإجمالية</div><div class="text-xl font-black text-emerald-950">${totalCost.toLocaleString("ar-EG")} ج</div></div>
+      <div class="bg-purple-50 border border-purple-300 rounded-xl p-2.5 text-center"><div class="text-[10.5px] font-bold text-purple-800">📈 تكلفة الكيلومتر</div><div class="text-xl font-black text-purple-950">${cpk} ج/كم</div></div>`;
+  }
+
+  const cmpBody = document.getElementById("scComparisonBody");
+  if (cmpBody) {
+    const vehList = [
+      { id: "jumbo_7000", name: "🚛 جامبو 7000 (سولار)", rate: 18.0, price: 20.5, mode: "jumbo" },
+      { id: "jumbo_8000", name: "🚛 جامبو 8000 (سولار)", rate: 19.5, price: 20.5, mode: "jumbo" },
+      { id: "suzuki_van", name: "🚐 سوزوكي فان (بنزين 92)", rate: 9.5, price: 22.25, mode: "suzuki" },
+      { id: "super_carry", name: "🚐 سوبر كاري (بنزين 92)", rate: 8.8, price: 22.25, mode: "suzuki" },
+      { id: "passenger_car", name: "🚗 ملاكي (بنزين 95)", rate: 8.5, price: 24.0, mode: "car" }
+    ];
+    cmpBody.innerHTML = vehList.map(v => {
+      const lit = +((totalKm / 100) * v.rate).toFixed(2);
+      const cost = +((lit * v.price) + tolls).toFixed(2);
+      const vCpk = totalKm > 0 ? +(cost / totalKm).toFixed(2) : 0;
+      const isSel = v.id === vehId;
+      return `<tr class="${isSel ? 'bg-emerald-50 font-black' : ''}">
+        <td class="py-2 px-3 font-extrabold">${v.name}</td>
+        <td class="py-2 px-3 text-center">${totalKm} كم</td>
+        <td class="py-2 px-3 text-center">${totalMin} دقيقة</td>
+        <td class="py-2 px-3 text-center">${v.rate} ل/100كم</td>
+        <td class="py-2 px-3 text-center font-black text-amber-800">${lit} لتر</td>
+        <td class="py-2 px-3 text-center font-black text-emerald-800">${cost.toLocaleString("ar-EG")} ج</td>
+        <td class="py-2 px-3 text-center font-bold">${vCpk} ج/كم</td>
+      </tr>`;
+    }).join("");
+  }
+
+  const matBody = document.getElementById("scMatrixBody");
+  if (matBody && Array.isArray(LOCATIONS)) {
+    const q = (document.getElementById("scMatrixSearch")?.value || "").trim().toLowerCase();
+    const origObj = LOCATIONS.find(l => l.id === origId) || LOCATIONS[0];
+    const rows = LOCATIONS.filter(l => l.id !== origId && (!q || `${l.code} ${l.name} ${l.zoneName || ""}`.toLowerCase().includes(q)));
+    matBody.innerHTML = rows.map((l, idx) => {
+      const air = haversineKm(origObj.lat, origObj.lng, l.lat, l.lng);
+      const d1 = +(air * 1.32).toFixed(1);
+      const dTot = +(d1 * (isRound ? 2 : 1)).toFixed(1);
+      const ltrs = +((dTot / 100) * (spec.fuelRate || 18)).toFixed(2);
+      const cst = +((ltrs * fuelPrice) + tolls).toFixed(2);
+      return `<tr class="hover:bg-emerald-50/40">
+        <td class="py-1.5 px-2 text-center text-slate-500 font-bold">${idx + 1}</td>
+        <td class="py-1.5 px-3 font-extrabold text-emerald-950">[${l.code}] ${l.name}</td>
+        <td class="py-1.5 px-3 text-slate-600">${l.category || l.zoneName || "—"}</td>
+        <td class="py-1.5 px-3 text-center font-bold">${d1} كم</td>
+        <td class="py-1.5 px-3 text-center font-black">${dTot} كم</td>
+        <td class="py-1.5 px-3 text-center font-bold text-amber-800">${ltrs} ل</td>
+        <td class="py-1.5 px-3 text-center font-black text-emerald-800">${cst.toLocaleString("ar-EG")} ج</td>
+      </tr>`;
+    }).join("");
+  }
+  if (syncToast) showToast("✅ تم تحديث حاسبة المسافات والوقود والتكلفة الذكية!");
 }
 
 function initTrackingReportTab() {
@@ -15955,10 +15806,9 @@ function initTrackingReportTab() {
   if (!trkTabInitialized && typeof L !== "undefined" && document.getElementById("trackingReportMap")) {
     trkTabInitialized = true;
     trkMapInstance = L.map("trackingReportMap", { zoomControl: true }).setView([30.0444, 31.2357], 10);
-    window.trkBaseTileLayer = L.tileLayer("https://mt{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}&hl=ar", {
-      maxZoom: 20,
-      subdomains: ["0", "1", "2", "3"],
-      attribution: "Google Maps · Seoudi Fleet GIS"
+    window.trkBaseTileLayer = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", {
+      maxZoom: 18,
+      attribution: "Esri ArcGIS · Seoudi Fleet GIS"
     }).addTo(trkMapInstance);
     trkMarkersLayer = L.layerGroup().addTo(trkMapInstance);
   }
@@ -16574,4 +16424,6 @@ function initWeatherRoadsTab() {
   }
 }
 </script>
+
+<script type="module" src="./src/enterprise-bootstrap.js"></script>
 </body></html>

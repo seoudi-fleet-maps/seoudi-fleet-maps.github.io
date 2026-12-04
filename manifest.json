@@ -1,6 +1,8 @@
 {
-  "name": "خرائط أسطول سعودي — Seoudi Fleet Maps",
+  "id": "/?source=pwa",
+  "name": "خرائط أسطول سعودي — Seoudi Fleet Maps Enterprise",
   "short_name": "أسطول سعودي",
+  "scope": "./",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#064e3b",
@@ -9,7 +11,7 @@
   "lang": "ar",
   "dir": "rtl",
   "icons": [
-    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png" }
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
   ]
 }
