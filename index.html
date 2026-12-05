@@ -3281,6 +3281,7 @@ function drawLocalMap(map,english){
             </button>
           </div>
           <!-- Interactive 3-Route Switcher Bar Directly Above Map (Select Route on Map + Open Directly in Google Maps) -->
+          <div id="smartTripAdvisorBar" class="mb-2"></div>
           <div id="mapRouteSwitcherBar"></div>
 
           <!-- Map Container with Floating Overlay Zoom Buttons & On-Map Vehicle Mode Switcher (نقل ثقيل ⇄ ملاكي / سوزوكي) -->
@@ -9036,6 +9037,7 @@ body [class*=bg-gradient-]{background-image:none!important}body button:not(.leaf
  '</div>';
  }
     function refreshAllViews() {
+      if (typeof renderSmartTripAdvisorBar === "function") setTimeout(renderSmartTripAdvisorBar, 0);
       clearRoutePairMemoCache();
       if(typeof byId === "function" && byId("filterFields")) updatePageBar();
       renderMultiStopsChips();
@@ -16471,6 +16473,105 @@ async function refreshWeatherAndRoadsPage(force) {
   window._wrLastSnapshot = { nowText, cairo, giza, alertMsg, corridors: enriched };
   if (force && typeof showToast === "function") showToast("🌦️ تم تحديث حالة الطقس والطرق الـ 15 بنجاح!");
 }
+
+
+// ==================== SMART TRIP ADVISOR (ROUTES x WEATHER x TRAFFIC x CURFEW) ====================
+window._liveCairoWeatherSnap = window._liveCairoWeatherSnap || null;
+async function ensureLiveCairoWeatherForAdvisor() {
+  if (window._liveCairoWeatherSnap && (Date.now() - window._liveCairoWeatherSnap.ts < 15 * 60 * 1000)) {
+    return window._liveCairoWeatherSnap;
+  }
+  try {
+    const res = await fetch("https://api.open-meteo.com/v1/forecast?latitude=30.0444&longitude=31.2357&current=temperature_2m,wind_speed_10m,weather_code,visibility,precipitation&timezone=Africa%2FCairo");
+    if (res.ok) {
+      const j = await res.json();
+      const c = j.current || {};
+      window._liveCairoWeatherSnap = {
+        ts: Date.now(),
+        temp: Math.round(c.temperature_2m ?? 18),
+        wind: Math.round(c.wind_speed_10m ?? 6),
+        visKm: c.visibility != null ? +(c.visibility / 1000).toFixed(1) : 15,
+        rain: +(c.precipitation || 0),
+        code: c.weather_code ?? 1
+      };
+      if (typeof renderSmartTripAdvisorBar === "function") renderSmartTripAdvisorBar();
+    }
+  } catch (e) {}
+  return window._liveCairoWeatherSnap;
+}
+function renderSmartTripAdvisorBar() {
+  const box = document.getElementById("smartTripAdvisorBar");
+  if (!box || typeof computeRoutePair !== "function") return;
+  const oId = typeof currentOriginId !== "undefined" ? currentOriginId : "WH_OCT";
+  const dId = typeof currentDestId !== "undefined" ? currentDestId : "BR_ZAYED";
+  const vMode = typeof currentVehicleMode !== "undefined" ? currentVehicleMode : "jumbo";
+  const rt = computeRoutePair(oId, dId, vMode);
+  const activeKm = +(rt.activeKm || rt.d1 || 0);
+  const activeMin = Math.round(rt.activeMin || rt.t1 || 0);
+  const roadName = rt.activeRoad || rt.p1Desc || "المسار الأساسي";
+
+  // 1. Traffic & Curfew evaluation based on departure time
+  const depMin = typeof getDepartureBaseMinutes === "function" ? getDepartureBaseMinutes() : (new Date().getHours() * 60 + new Date().getMinutes());
+  const depHr = Math.floor(depMin / 60) % 24;
+  const isMorningPeak = (depHr >= 7 && depHr < 10);
+  const isEveningPeak = (depHr >= 14 && depHr < 18);
+  const isDayCurfew = (vMode === "jumbo" && depHr >= 6 && depHr < 24);
+
+  let statusBadge = "🟢 سالك ومناسب للتحرك الآن";
+  let statusStyle = "background:#ecfdf5;border-color:#6ee7b7;color:#065f46;";
+  let timingAdvice = "توقيت الانطلاق ممتاز خارج ساعات الذروة";
+  if (isDayCurfew && /الدائري|26 يوليو|صلاح سالم/i.test(roadName) && !/الأوسطي|الإقليمي/i.test(roadName)) {
+    statusBadge = "🔴 تحذير حظر نقل نهاري";
+    statusStyle = "background:#fef2f2;border-color:#fca5a5;color:#991b1b;";
+    timingAdvice = "النقل الثقيل محظور نهاراً (6ص–12م) على الدائري/المحاور — يُنصح بالدائري الأوسطي أو التحرك بعد 12:00 ص";
+  } else if (isMorningPeak || isEveningPeak) {
+    statusBadge = "🟡 ذروة مرورية متوقعة";
+    statusStyle = "background:#fffbeb;border-color:#fcd34d;color:#92400e;";
+    timingAdvice = isMorningPeak ? "ذروة صباحية: أضف +12–18 دقيقة أو تحرك قبل 7:15 ص" : "ذروة مسائية: أضف +15–20 دقيقة أو تحرك بعد 6:45 م";
+  }
+
+  // 2. Live Weather & Visibility check
+  const wx = window._liveCairoWeatherSnap;
+  let wxPill = "⛅ طقس مستقر";
+  if (wx) {
+    if (wx.rain > 0 || wx.code >= 51) wxPill = `🌧️ أمطار (${wx.temp}°م) · خفّض السرعة`;
+    else if (wx.visKm < 3) wxPill = `🌫️ شبورة (رؤية ${wx.visKm} كم)`;
+    else wxPill = `☀️ ${wx.temp}°م · رؤية ${wx.visKm} كم`;
+  } else {
+    ensureLiveCairoWeatherForAdvisor();
+  }
+
+  // 3. Smart Hub Saving Suggestion
+  let hubTip = "";
+  const hubs = [{ id: "WH_OCT", name: "أكتوبر" }, { id: "WH_KUW", name: "الكويتية" }, { id: "WH_SAL", name: "السلام" }];
+  if (hubs.some(h => h.id === oId) && oId !== dId) {
+    const evals = hubs.map(h => {
+      const r = computeRoutePair(h.id, dId, vMode);
+      return { ...h, km: +(r.activeKm || r.d1 || 999) };
+    }).sort((a, b) => a.km - b.km);
+    if (evals[0].id !== oId && (activeKm - evals[0].km) >= 3) {
+      const saveKm = +(activeKm - evals[0].km).toFixed(1);
+      hubTip = `💡 الأقرب: الانطلاق من <b>${evals[0].name}</b> يوفر <b>${saveKm} كم</b>`;
+    } else {
+      hubTip = `✅ المخزن الحالي هو الأقرب للوجهة (${activeKm} كم · ${activeMin} د)`;
+    }
+  } else {
+    hubTip = `🛣️ المسار المعتمد: ${activeKm} كم · ${activeMin} دقيقة`;
+  }
+
+  box.innerHTML = `<div style="${statusStyle}border-width:1.5px;border-style:solid;border-radius:14px;padding:10px 14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font-size:12px;">
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+      <span style="font-weight:900;">🧠 مستشار الرحلة الذكي:</span>
+      <span style="background:#fff;padding:2px 9px;border-radius:999px;font-weight:900;border:1px solid rgba(0,0,0,.1);">${statusBadge}</span>
+      <span style="background:#fff;padding:2px 9px;border-radius:999px;font-weight:800;border:1px solid rgba(0,0,0,.1);">${wxPill}</span>
+    </div>
+    <div style="font-weight:800;">${timingAdvice} · ${hubTip}</div>
+  </div>`;
+}
+window.addEventListener("DOMContentLoaded", () => {
+  setTimeout(renderSmartTripAdvisorBar, 350);
+  setTimeout(ensureLiveCairoWeatherForAdvisor, 500);
+});
 
 </script>
 </body></html>
